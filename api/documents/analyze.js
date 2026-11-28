@@ -368,8 +368,9 @@ export default async function handler(req, res) {
     consolidateDocumentNarratives(analysis, { documentNames: documents.map(document => document.name) });
     if (documents.some(document => document.truncated)) analysis.limitations.push("Some extracted document text exceeded the per-document extraction limit. The review covers only the extracted portion; omitted text was not analysed.");
     if (documents.some(document => document.warnings.length)) analysis.limitations.push("One or more DOCX extraction warnings occurred. Check the original files for content that may not have been extracted.");
-    const verifiedCount = ["clauses", "rightsAndObligations", "risks", "moneyMatters"].reduce((sum, key) => sum + analysis[key].filter(item => item.evidenceStatus === "verified").length, 0);
-    const unverifiedCount = ["clauses", "rightsAndObligations", "risks", "moneyMatters"].reduce((sum, key) => sum + analysis[key].filter(item => item.evidenceStatus !== "verified").length, 0);
+    const evidenceItems = ["clauses", "rightsAndObligations", "risks", "moneyMatters"].flatMap(key => analysis[key]);
+    const verifiedCount = evidenceItems.filter(item => ["verified", "verified_normalized"].includes(item.evidenceStatus)).length;
+    const unverifiedCount = evidenceItems.length - verifiedCount;
     return send(res, 200, {
       ok: true,
       status: "complete",
