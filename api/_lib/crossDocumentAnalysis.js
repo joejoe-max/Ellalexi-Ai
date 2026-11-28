@@ -9,7 +9,17 @@ const compact = item => {
   }
   return value;
 };
-const normalise = value => String(value || "").normalize("NFKC").toLowerCase().replace(/[“”‘’]/g, "'").replace(/\s+/g, " ").trim();
+const normalise = value => String(value || "")
+  .normalize("NFKC")
+  .replace(/[\u00ad\u200b\ufeff]/g, "")
+  .replace(/([\p{L}\p{N}])[-\u2010-\u2013]\s+(?=[\p{L}\p{N}])/gu, "$1")
+  .toLowerCase()
+  .replace(/[“”]/g, '"' )
+  .replace(/[‘’]/g, "'")
+  .replace(/[\u2010-\u2015]/g, " ")
+  .replace(/[^\p{L}\p{N}]+/gu, " ")
+  .replace(/\s+/g, " ")
+  .trim();
 
 export function buildCrossDocumentEvidence(analysis, options = {}) {
   const requested = Number(options.maxTokens);
@@ -24,7 +34,7 @@ export function buildCrossDocumentEvidence(analysis, options = {}) {
     for (const raw of Array.isArray(analysis?.[group]) ? analysis[group] : []) {
       const item = compact(raw);
       const documentId = item.documentId;
-      if (!documentId || !item.documentName || raw?.evidenceStatus !== "verified" || !item.quote) {
+      if (!documentId || !item.documentName || !["verified", "verified_normalized"].includes(raw?.evidenceStatus) || !item.quote) {
         omitted++;
         continue;
       }
