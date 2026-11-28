@@ -19,6 +19,8 @@ export function classifyReasoningError(status, payload = {}, cause) {
   if (cause?.name === "TimeoutError" || cause?.name === "AbortError") return { kind: "timeout", retry: true, message: "The AI service took too long to respond." };
   if (cause instanceof TypeError) return { kind: "network_error", retry: true, message: "The AI service could not be reached." };
   if (cause?.name === "EmptyResponseError") return { kind: "empty_response", retry: true, message: "The AI service returned an empty response." };
+  if (cause?.kind === "truncated_response") return { kind: "truncated_response", retry: true, message: "The AI service reached its output token limit before completing the response." };
+  if (cause?.kind === "invalid_response") return { kind: "invalid_response", retry: true, message: "The AI service returned content that failed application validation." };
   if ((status === 413 && /rate_limit|tpm|quota/.test(blob)) || status === 429 || /rate_limit|quota|too_many_requests/.test(code)) return { kind: "rate_limit", retry: true, message: "The AI service is temporarily busy." };
   if (/json_validate_failed|failed to validate json|failed_generation/.test(blob)) return { kind: "json_validation", retry: true, message: "The AI service could not produce valid structured output." };
   if ((status === 400 || status === 422) && /response_format|json_schema|structured output/.test(blob)) return { kind: "unsupported_format", retry: true, message: "The AI model does not support the requested response format." };
