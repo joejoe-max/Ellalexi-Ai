@@ -231,9 +231,9 @@ export async function generateWithFallback({
           lastError = makeError(classified, candidate.provider, candidate.model, response.status, payload);
           // Groq model IDs share the organisation quota. A 429/TPM response
           // should skip the second Groq model and use the independent router.
-          if (candidate.provider === "groq" && classified.kind === "rate_limit") {
+          if (candidate.provider === "groq" && classified.kind === "rate_limit" && routerKey) {
             const routerIndex = candidates.findIndex(item => item.provider === "openrouter");
-            candidateIndex = routerIndex >= 0 ? routerIndex - 1 : candidates.length;
+            if (routerIndex >= 0) candidateIndex = routerIndex - 1;
           }
           safeLog(stage, candidate.provider, candidate.model, classified.kind, {
             status: response.status,
