@@ -36,5 +36,5 @@ jobs:
       - name: Run frontend tests
         run: npm run test:run
       - name: Build frontend
-        if: ${{ steps.deps.outcome == 'success' }}
+        if: ${{ always() && steps.deps.outcome == 'success' }}
         run: npm run build
