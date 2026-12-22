@@ -219,7 +219,7 @@ function mergeOcrText(pages, ocrResults) {
   const byPage = new Map(ocrResults.map((item) => [item.page, item.text]));
   return pages.map((page) => {
     const recognized = byPage.get(page.page);
-    return recognized ? { ...page, text: [page.text, recognized].filter(Boolean).join("\n") } : page;
+    return recognized ? { ...page, text: recognized } : page;
   });
 }
 
