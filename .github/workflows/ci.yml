@@ -26,5 +26,9 @@ jobs:
         run: npm run lint
       - name: Run tests
         run: npm run test:run
+      - name: Install standalone backend dependencies
+        run: npm install --prefix backend --no-audit --no-fund
+      - name: Check standalone backend JavaScript syntax
+        run: npm run check --prefix backend
       - name: Build production bundle
         run: npm run build
