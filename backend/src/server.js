@@ -1,4 +1,5 @@
 import express from "express";
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import analyze from "./documents/analyze.js";
 import ask from "./documents/ask.js";
@@ -21,20 +22,42 @@ app.use((req, res, next) => {
   const startedAt = Date.now();
   const origin = req.get("origin") || "none";
   const route = req.path;
+  const requestId = randomUUID();
+  req.requestId = requestId;
 
-  console.log(`[request] ${req.method} ${route} origin=${origin}`);
+  console.log(`[request] id=${requestId} ${req.method} ${route} origin=${origin}`);
+  if (req.method === "POST" && route === "/api/documents/analyze") {
+    console.log("[upload-request-meta]", {
+      requestId,
+      contentLength: req.get("content-length") || null,
+      transferEncoding: req.get("transfer-encoding") || null,
+      contentType: req.get("content-type") || null
+    });
+    req.on("aborted", () => {
+      console.warn("[upload-request-aborted]", {
+        requestId,
+        requestComplete: req.complete,
+        readableAborted: req.aborted
+      });
+    });
+  }
 
   res.on("finish", () => {
     console.log(
-      `[response] ${req.method} ${route} status=${res.statusCode} duration_ms=${Date.now() - startedAt}`
+      `[response] id=${requestId} ${req.method} ${route} status=${res.statusCode} duration_ms=${Date.now() - startedAt}`
     );
   });
 
   res.on("close", () => {
     if (!res.writableFinished) {
-      console.warn(
-        `[request-aborted] ${req.method} ${route} duration_ms=${Date.now() - startedAt}`
-      );
+      console.warn("[response-closed-before-finish]", {
+        requestId,
+        method: req.method,
+        route,
+        requestComplete: req.complete,
+        requestAborted: req.aborted,
+        durationMs: Date.now() - startedAt
+      });
     }
   });
 
