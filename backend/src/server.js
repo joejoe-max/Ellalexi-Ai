@@ -14,6 +14,33 @@ const allowedOrigins = new Set(configuredOrigins.length
   : ["http://localhost:5173", "http://localhost:4173"]);
 
 app.disable("x-powered-by");
+
+// Log request arrival and completion without recording query strings,
+// request bodies, uploaded files, credentials, or other document contents.
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  const origin = req.get("origin") || "none";
+  const route = req.path;
+
+  console.log(`[request] ${req.method} ${route} origin=${origin}`);
+
+  res.on("finish", () => {
+    console.log(
+      `[response] ${req.method} ${route} status=${res.statusCode} duration_ms=${Date.now() - startedAt}`
+    );
+  });
+
+  res.on("close", () => {
+    if (!res.writableFinished) {
+      console.warn(
+        `[request-aborted] ${req.method} ${route} duration_ms=${Date.now() - startedAt}`
+      );
+    }
+  });
+
+  next();
+});
+
 app.use(express.json({ limit: "2mb" }));
 app.use(cors({
   origin(origin, callback) {
