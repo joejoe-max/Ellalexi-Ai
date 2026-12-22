@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run check
 
@@ -29,7 +29,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install --no-audit --no-fund --legacy-peer-deps
-      - run: npm run test:run
-      - run: npm run build
+          node-version: 22
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: 22
+      - name: Install frontend dependencies
+        id: deps
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Run frontend tests
+        run: npm run test:run
+      - name: Build frontend
+        if: ${{ steps.deps.outcome == 'success' }}
+        run: npm run build
