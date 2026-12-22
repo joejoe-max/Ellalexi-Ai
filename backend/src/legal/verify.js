@@ -1,6 +1,6 @@
-import { searchLiveLegalSources } from "../../src/lib/liveLegalSearch.js";
+import { searchLiveLegalSources } from "../lib/liveLegalSearch.js";
 import {generateWithFallback} from "../_lib/reasoning.js";
-import {retrieveLegalSources} from "../../src/lib/legalSourceRetrieval.js";
+import {retrieveLegalSources} from "../lib/legalSourceRetrieval.js";
 import {buildLegalReviewContext} from "../_lib/legalReviewContext.js";
 import {enforceLegalCurrentness} from "../_lib/legalSourceValidation.js";
 import {startSSE,sendEvent,endSSE,sendSafeError} from "../_lib/sse.js";
