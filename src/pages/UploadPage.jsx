@@ -172,7 +172,7 @@ export default function UploadPage(){
       <ListSection id="limitations" title="Limitations" items={analysis.limitations} render={x=><p>{x}</p>}/>
 
       <AnalysisTools analysis={analysis} documents={result.documents||[]} legalReview={legalReview?.data?.result||null} files={files}/>
-      <div id="document-report" className="analysis-endnote">EllaBrief helps explain documents. It does not replace advice from a qualified Nigerian legal practitioner.</div>
+      
       <button type="button" className="process-button analysis-reset" onClick={async()=>{setResult(null);setLegalReview(null);setFiles([]);setSessionNotice("");setLegalExpanded(false);await clearReviewSession().catch(()=>{});window.scrollTo({top:0,behavior:"smooth"});}}>Analyse another set of documents <ArrowRight size={16}/></button>
     </div>}
   </section>;
