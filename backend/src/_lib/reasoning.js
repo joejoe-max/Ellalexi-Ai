@@ -119,8 +119,7 @@ function requestBody(candidate, messages, parts, systemInstruction, generationCo
     return {
       ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
       contents: [{ role: "user", parts: parts.filter(part => typeof part?.text === "string").map(part => ({ text: part.text })) }],
-      generationConfig
-        : config
+      generationConfig: config
     };
   }
   const body = { model: candidate.model, messages, temperature: Number.isFinite(generationConfig.temperature) ? generationConfig.temperature : 0.2, max_tokens: maxTokens, stream };
@@ -256,11 +255,11 @@ export async function streamWithFallback({ stage, parts = [], systemInstruction,
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          buffer += decoder.decode(value, { stream: true }).replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n");
           let boundary;
           while ((boundary = buffer.indexOf("\n\n")) >= 0) { consume(buffer.slice(0, boundary)); buffer = buffer.slice(boundary + 2); }
         }
-        buffer += decoder.decode();
+        buffer += decoder.decode().replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n");
         if (buffer.trim()) consume(buffer);
       } finally { reader.releaseLock(); }
       if (emitted.trim()) {
