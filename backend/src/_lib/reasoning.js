@@ -3,7 +3,7 @@ import { estimateRequestTokens } from "./tokenBudget.js";
 const DEFAULT_GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 const DEFAULT_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const DEFAULT_META_MODEL = "muse-spark-1.3";
-const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";
+const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 const DEFAULT_OUTPUT_TOKENS = 1000;
 
 const csv = value => String(value || "").split(",").map(item => item.trim()).filter(Boolean);
@@ -17,7 +17,7 @@ export function getGeminiAnalysisModels() {
   return [...new Set(configured.length ? configured : DEFAULT_GEMINI_MODELS)].slice(0, 3);
 }
 export function getMetaModel() { return process.env.META_MODEL_API_MODEL || DEFAULT_META_MODEL; }
-export function getOpenAIModel() { return process.env.OPENAI_REASONING_MODEL || DEFAULT_OPENAI_MODEL; }
+export function getOpenRouterModel() { return process.env.OPENROUTER_REASONING_MODEL || DEFAULT_OPENROUTER_MODEL; }
 
 export function classifyReasoningError(status, payload = {}, cause) {
   const code = String(payload?.error?.code || payload?.error?.type || payload?.error?.status || "").toLowerCase();
@@ -104,8 +104,8 @@ function candidates() {
   if (metaKey) list.push({ provider: "meta", model: getMetaModel(), key: metaKey, kind: "chat", url: "https://api.meta.ai/v1/chat/completions" });
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) for (const model of getGroqReasoningModels()) list.push({ provider: "groq", model, key: groqKey, kind: "chat", url: "https://api.groq.com/openai/v1/chat/completions" });
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (openaiKey) list.push({ provider: "openai", model: getOpenAIModel(), key: openaiKey, kind: "chat", url: "https://api.openai.com/v1/chat/completions" });
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+  if (openRouterKey) list.push({ provider: "openrouter", model: getOpenRouterModel(), key: openRouterKey, kind: "chat", url: "https://openrouter.ai/api/v1/chat/completions" });
   return list;
 }
 function requestBody(candidate, messages, parts, systemInstruction, generationConfig, mode, stream = false) {
