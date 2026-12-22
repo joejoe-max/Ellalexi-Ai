@@ -9,7 +9,7 @@
     "check": "find src -name '*.js' -exec node --check {} \\;"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "cors": "^2.8.5",
