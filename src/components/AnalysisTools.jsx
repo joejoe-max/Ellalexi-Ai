@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api.js";
 import {useMemo,useState,useRef} from "react";
 import {Download,MessageCircle,Send,LoaderCircle,ClipboardCheck} from "lucide-react";
 import {buildBeforeYouSignChecklist} from "../lib/beforeYouSign.js";
@@ -31,7 +32,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
    body.append("legalReview",JSON.stringify(legalReview||null));
    // Re-upload originals only when exact wording or a source location is requested.
    if(questionNeedsSource(question.trim()))files.forEach(file=>body.append("documents",file));
-   const r=await fetch("/api/documents/ask",{method:"POST",body,signal:controller.signal});
+   const r=await fetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
    if(!r.ok)throw new Error("Follow-up unavailable. Please try again.");
    let receivedComplete=false;
    await consumeSSE(r,{

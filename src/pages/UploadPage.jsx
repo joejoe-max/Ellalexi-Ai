@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api.js";
 import {useEffect,useRef,useState,useMemo} from "react";
 import {Link} from "react-router-dom";
 import {ArrowLeft,ArrowRight,CheckCircle2,FileText,FileUp,LoaderCircle,ShieldCheck,Trash2,UploadCloud,XCircle,AlertTriangle,ChevronDown,ChevronUp} from "lucide-react";
@@ -64,13 +65,13 @@ export default function UploadPage(){
     setLoading(true);setError("");setResult(null);setLegalReview(null);setLegalExpanded(false);
     const body=new FormData();files.forEach(f=>body.append("documents",f));
     try{
-      const response=await fetch("/api/documents/analyze",{method:"POST",body});
+      const response=await fetch(apiUrl("/api/documents/analyze"),{method:"POST",body});
       let completed=null;
       await consumeSSE(response,{onEvent:(event,data)=>{if(event==="status")setError("");if(event==="complete")completed=data;}});
       if(!completed)throw new Error("The analysis did not return a complete result. Please try again.");
       setError("");setResult(completed);setLegalReview({loading:true});
       try{
-        const lr=await fetch("/api/legal/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
+        const lr=await fetch(apiUrl("/api/legal/verify"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
         let ld=null;
         await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
         if(!ld)throw new Error("Legal verification did not return a complete result.");
@@ -171,7 +172,7 @@ export default function UploadPage(){
       <ListSection id="limitations" title="Limitations" items={analysis.limitations} render={x=><p>{x}</p>}/>
 
       <AnalysisTools analysis={analysis} documents={result.documents||[]} legalReview={legalReview?.data?.result||null} files={files}/>
-      <div id="document-report" className="analysis-endnote">EllaBrief helps explain documents. It does not replace advice from a qualified Nigerian legal practitioner.</div>
+      
       <button type="button" className="process-button analysis-reset" onClick={async()=>{setResult(null);setLegalReview(null);setFiles([]);setSessionNotice("");setLegalExpanded(false);await clearReviewSession().catch(()=>{});window.scrollTo({top:0,behavior:"smooth"});}}>Analyse another set of documents <ArrowRight size={16}/></button>
     </div>}
   </section>;
