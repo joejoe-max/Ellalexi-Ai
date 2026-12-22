@@ -1,4 +1,4 @@
-import { searchWithFallback } from "../../api/_lib/groqSearch.js";
+import { searchWithFallback } from "../_lib/groqSearch.js";
 const TRUSTED_HOSTS = [
  {suffix:".gov.ng",publisher:"Nigerian government website",authority:"official_government"},
  {suffix:"nass.gov.ng",publisher:"National Assembly of Nigeria",authority:"official_government"},
