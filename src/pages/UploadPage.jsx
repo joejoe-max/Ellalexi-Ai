@@ -65,13 +65,13 @@ export default function UploadPage(){
     setLoading(true);setError("");setResult(null);setLegalReview(null);setLegalExpanded(false);
     const body=new FormData();files.forEach(f=>body.append("documents",f));
     try{
-      const response=await fetch(apiUrl("/api/documents/analyze",{method:"POST",body});
+      const response=await fetch(apiUrl("/api/documents/analyze"),{method:"POST",body});
       let completed=null;
       await consumeSSE(response,{onEvent:(event,data)=>{if(event==="status")setError("");if(event==="complete")completed=data;}});
       if(!completed)throw new Error("The analysis did not return a complete result. Please try again.");
       setError("");setResult(completed);setLegalReview({loading:true});
       try{
-        const lr=await fetch(apiUrl("/api/legal/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
+        const lr=await fetch(apiUrl("/api/legal/verify"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
         let ld=null;
         await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
         if(!ld)throw new Error("Legal verification did not return a complete result.");
