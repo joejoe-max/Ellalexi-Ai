@@ -363,6 +363,7 @@ export default async function handler(req, res) {
     analysis = verifyEvidence(analysis, documents);
     analysis.crossDocumentFindings = [];
     const comparison = buildCrossDocumentEvidence(analysis, { maxTokens: 1400 });
+    let crossDocumentComparisonStatus = documents.length > 1 ? "pending" : "not_applicable";
     if (documents.length > 1 && comparison.documentIds.length > 1 && Date.now() < deadlineAt - 11000) {
       try {
         sendEvent(res, "status", { message: "Checking whether the uploaded documents contain supported conflicts…" });
@@ -377,10 +378,13 @@ export default async function handler(req, res) {
         });
         const parsed = JSON.parse(String(result.text || "").trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, ""));
         analysis.crossDocumentFindings = validateCrossDocumentFindings(parsed.findings || [], comparison);
+        crossDocumentComparisonStatus = "complete";
       } catch {
+        crossDocumentComparisonStatus = "failed";
         analysis.limitations.push("Cross-document comparison could not be completed; no cross-document conflict claims are included.");
       }
     } else if (documents.length > 1) {
+      crossDocumentComparisonStatus = "skipped";
       analysis.limitations.push("Cross-document comparison was not completed within the available processing budget; no cross-document conflict claims are included.");
     }
     consolidateDocumentNarratives(analysis, { documentNames: documents.map(document => document.name) });
@@ -389,9 +393,12 @@ export default async function handler(req, res) {
     const evidenceItems = ["clauses", "rightsAndObligations", "risks", "moneyMatters"].flatMap(key => analysis[key]);
     const verifiedCount = evidenceItems.filter(item => ["verified", "verified_normalized"].includes(item.evidenceStatus)).length;
     const unverifiedCount = evidenceItems.length - verifiedCount;
+    const hasExtractionLimitations = documents.some(document => document.truncated || document.warnings.length);
+    const partiallyComplete = crossDocumentComparisonStatus === "failed" || crossDocumentComparisonStatus === "skipped" || hasExtractionLimitations;
     return send(res, 200, {
       ok: true,
-      status: "complete",
+      status: partiallyComplete ? "partially_complete" : "complete",
+      completeness: { documentAnalysis: "complete", crossDocumentComparison: crossDocumentComparisonStatus, extractionLimitations: hasExtractionLimitations },
       analysis,
       evidence: { verified: verifiedCount, unverified: unverifiedCount },
       duplicateUploads,
