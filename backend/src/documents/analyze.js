@@ -56,7 +56,66 @@ const send = (res, status, data) => {
 };
 function parse(req) {
   const form = formidable({ multiples: true, maxFiles: MAX_FILES, maxFileSize: MAX_FILE, maxTotalFileSize: MAX_TOTAL, allowEmptyFiles: false, minFileSize: 1, keepExtensions: true });
-  return new Promise((resolve, reject) => form.parse(req, (error, fields, files) => error ? reject(error) : resolve(files)));
+  const requestId = req.requestId || "unknown";
+  const startedAt = Date.now();
+  let bytesReceived = 0;
+  let bytesExpected = null;
+  let completedFiles = 0;
+
+  form.on("progress", (received, expected) => {
+    bytesReceived = received;
+    bytesExpected = Number.isFinite(expected) && expected > 0 ? expected : null;
+  });
+
+  // The "file" event fires after Formidable has finished writing a file.
+  // Log metadata only; never log filenames, document contents, or temp paths.
+  form.on("file", (_fieldName, file) => {
+    completedFiles++;
+    console.log("[upload-file-received]", {
+      requestId,
+      fileNumber: completedFiles,
+      sizeBytes: Number(file.size || 0),
+      mimeType: file.mimetype || null,
+      extension: file.ext || null
+    });
+  });
+
+  return new Promise((resolve, reject) => {
+    form.parse(req, (error, _fields, files) => {
+      const elapsedMs = Date.now() - startedAt;
+      if (error) {
+        console.error("[upload-parse-failed]", {
+          requestId,
+          bytesReceived,
+          bytesExpected,
+          completedFiles,
+          requestComplete: req.complete,
+          requestAborted: req.aborted,
+          elapsedMs,
+          errorName: error.name || "Error",
+          errorCode: error.code || null,
+          httpCode: error.httpCode || error.status || null,
+          message: String(error.message || "Unknown multipart parsing error").slice(0, 180)
+        });
+        reject(error);
+        return;
+      }
+
+      const parsedFiles = Object.values(files || {}).flat();
+      console.log("[upload-parse-complete]", {
+        requestId,
+        bytesReceived,
+        bytesExpected,
+        completedFiles,
+        parsedFileCount: parsedFiles.length,
+        parsedFileSizes: parsedFiles.map(file => Number(file.size || 0)),
+        requestComplete: req.complete,
+        requestAborted: req.aborted,
+        elapsedMs
+      });
+      resolve(files);
+    });
+  });
 }
 export function cleanJson(raw, expectedDocument) {
   const value = String(raw || "").trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "");
