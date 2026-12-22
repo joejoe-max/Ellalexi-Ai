@@ -27,7 +27,7 @@ export default function AppShell({ children }) {
         <div className="footer-brand">ella<span>brief</span><sup>AI</sup></div>
         <p>Understand before you agree.</p>
         <p className="footer-disclaimer">
-          EllaBrief provides document explanations and information, not legal representation or a substitute for advice from a qualified legal practitioner.
+          EllaBrief doesn’t replace a lawyer. Confirm important decisions with a qualified legal practitioner.
         </p>
         <span className="footer-country">Designed for Nigerian documents · Nigeria</span>
       </footer>
