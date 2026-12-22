@@ -1,0 +1,19 @@
+# Send API traffic through Netlify's infrastructure to the Render backend.
+# Keep these rules before the SPA fallback so /api paths never resolve to index.html.
+[[redirects]]
+  from = "/api/*"
+  to = "https://ellalexi-ai.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "https://ellalexi-ai.onrender.com/health"
+  status = 200
+  force = true
+
+# React Router fallback for direct navigation and page refreshes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
