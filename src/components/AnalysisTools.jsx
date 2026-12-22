@@ -32,7 +32,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
    body.append("legalReview",JSON.stringify(legalReview||null));
    // Re-upload originals only when exact wording or a source location is requested.
    if(questionNeedsSource(question.trim()))files.forEach(file=>body.append("documents",file));
-   const r=await fetch(apiUrl("/api/documents/ask",{method:"POST",body,signal:controller.signal});
+   const r=await fetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
    if(!r.ok)throw new Error("Follow-up unavailable. Please try again.");
    let receivedComplete=false;
    await consumeSSE(r,{
