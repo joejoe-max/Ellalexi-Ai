@@ -11,7 +11,6 @@ export function getGroqReasoningModels() {
   return csv(process.env.GROQ_REASONING_MODELS).length ? csv(process.env.GROQ_REASONING_MODELS) : [...DEFAULT_GROQ_MODELS];
 }
 export function getOpenRouterModels() { return ["openrouter/free"]; }
-export function getOpenRouterModel() { return "openrouter/free"; }
 export function getGeminiAnalysisModels() {
   const configured = csv(process.env.GEMINI_ANALYSIS_MODELS || process.env.GEMINI_MODELS);
   return [...new Set(configured.length ? configured : DEFAULT_GEMINI_MODELS)].slice(0, 3);
