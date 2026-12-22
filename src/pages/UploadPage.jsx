@@ -115,7 +115,6 @@ export default function UploadPage(){
       <div className="analysis-notice"><ShieldCheck size={17}/><p>{result.notice}</p></div>
       {sessionNotice&&<p className="tool-intro" role="status">{sessionNotice}</p>}
 
-      {result?.status==="partially_complete"&&<div className="analysis-notice" role="status"><AlertTriangle size={17}/><p><strong>This review is partially complete.</strong> One or more extraction limitations or the cross-document comparison could not be completed. Check the Limitations section and do not treat the missing comparison as confirmation that the documents agree.</p></div>}
       {legalReview?.loading&&<div className="legal-review-panel"><div className="eyebrow">NIGERIAN LEGAL SOURCE REVIEW</div><p>Identifying the document type and preparing relevant Nigerian legal guidance…</p></div>}
       {legalReview?.error&&<div className="legal-review-panel legal-review-muted"><div className="eyebrow">NIGERIAN LEGAL SOURCE REVIEW</div><p>{legalReview.error}</p><small>Document analysis remains available.</small></div>}
 
