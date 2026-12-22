@@ -1,8 +1,9 @@
-// The frontend always talks to the separately deployed API. In local development,
-// the standalone Express service runs on port 8080; there is no Vercel API fallback.
-const configuredBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+const configuredBase = (import.meta.env.VITE_API_BASE_URL || "").trim();
 
 export function apiUrl(path) {
+  if (!configuredBase) {
+    throw new Error("The API URL is not configured. Set VITE_API_BASE_URL in the frontend deployment environment and rebuild.");
+  }
   const base = configuredBase.replace(/\/+$/, "");
   const normalizedPath = path.startsWith("/") ? path : "/" + path;
   return base + normalizedPath;
