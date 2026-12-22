@@ -1,19 +1,26 @@
 import { estimateRequestTokens } from "./tokenBudget.js";
 
 const DEFAULT_GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-// OpenRouter maintains this router ID and selects an eligible free chat model dynamically.
-// The previous pinned GPT-OSS :free variant returned HTTP 404 at runtime.
-const OPENROUTER_MODEL = "openrouter/free";
+const DEFAULT_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const DEFAULT_META_MODEL = "muse-spark-1.3";
+const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";
 const DEFAULT_OUTPUT_TOKENS = 1000;
 
+const csv = value => String(value || "").split(",").map(item => item.trim()).filter(Boolean);
 export function getGroqReasoningModels() {
-  return [...DEFAULT_GROQ_MODELS];
+  return csv(process.env.GROQ_REASONING_MODELS).length ? csv(process.env.GROQ_REASONING_MODELS) : [...DEFAULT_GROQ_MODELS];
 }
-export function getOpenRouterModels() { return [OPENROUTER_MODEL]; }
-export function getOpenRouterModel() { return OPENROUTER_MODEL; }
+export function getOpenRouterModels() { return ["openrouter/free"]; }
+export function getOpenRouterModel() { return "openrouter/free"; }
+export function getGeminiAnalysisModels() {
+  const configured = csv(process.env.GEMINI_ANALYSIS_MODELS || process.env.GEMINI_MODELS);
+  return [...new Set(configured.length ? configured : DEFAULT_GEMINI_MODELS)].slice(0, 3);
+}
+export function getMetaModel() { return process.env.META_MODEL_API_MODEL || DEFAULT_META_MODEL; }
+export function getOpenAIModel() { return process.env.OPENAI_REASONING_MODEL || DEFAULT_OPENAI_MODEL; }
 
 export function classifyReasoningError(status, payload = {}, cause) {
-  const code = String(payload?.error?.code || payload?.error?.type || "").toLowerCase();
+  const code = String(payload?.error?.code || payload?.error?.type || payload?.error?.status || "").toLowerCase();
   const message = String(payload?.error?.message || "").toLowerCase();
   const blob = code + " " + message;
   if (cause?.name === "TimeoutError" || cause?.name === "AbortError") return { kind: "timeout", retry: true, message: "The AI service took too long to respond." };
@@ -21,12 +28,12 @@ export function classifyReasoningError(status, payload = {}, cause) {
   if (cause?.name === "EmptyResponseError") return { kind: "empty_response", retry: true, message: "The AI service returned an empty response." };
   if (cause?.kind === "truncated_response") return { kind: "truncated_response", retry: true, message: "The AI service reached its output token limit before completing the response." };
   if (cause?.kind === "invalid_response") return { kind: "invalid_response", retry: true, message: "The AI service returned content that failed application validation." };
-  if ((status === 413 && /rate_limit|tpm|quota/.test(blob)) || status === 429 || /rate_limit|quota|too_many_requests/.test(code)) return { kind: "rate_limit", retry: true, message: "The AI service is temporarily busy." };
+  if (status === 429 || /rate_limit|quota|resource_exhausted|too_many_requests/.test(blob)) return { kind: "rate_limit", retry: true, message: "The AI service is temporarily busy." };
   if (/json_validate_failed|failed to validate json|failed_generation/.test(blob)) return { kind: "json_validation", retry: true, message: "The AI service could not produce valid structured output." };
   if ((status === 400 || status === 422) && /response_format|json_schema|structured output/.test(blob)) return { kind: "unsupported_format", retry: true, message: "The AI model does not support the requested response format." };
   if (status === 413) return { kind: "request_too_large", retry: false, message: "The document context is too large for the AI provider request." };
-  if (status === 404 || /model_not_found|model_unavailable/.test(code)) return { kind: "model_unavailable", retry: true, message: "The selected AI model is unavailable." };
-  if ([500, 502, 503, 504].includes(status)) return { kind: "provider_unavailable", retry: true, message: "The AI service is temporarily unavailable." };
+  if (status === 404 || /model_not_found|model_unavailable/.test(blob)) return { kind: "model_unavailable", retry: true, message: "The selected AI model is unavailable." };
+  if ([408, 500, 502, 503, 504].includes(status)) return { kind: "provider_unavailable", retry: true, message: "The AI service is temporarily unavailable." };
   if (status === 401 || status === 403) return { kind: "configuration", retry: false, message: "The AI provider could not authenticate the request." };
   if (status === 400 || status === 422) return { kind: "invalid_request", retry: false, message: "The AI request could not be processed." };
   return { kind: "provider_error", retry: false, message: "The AI request failed." };
@@ -48,366 +55,226 @@ export function classifyProviderPayload(payload) {
     completionTokens: Number(payload?.usage?.completion_tokens || 0) || null
   };
   if (choice?.finish_reason === "length") return { kind: "truncated_response", detail: "finish_reason_length", diagnostics };
-  if (typeof content !== "string" || !content.trim()) {
-    return { kind: "empty_response", detail: !choice ? "missing_choice" : "missing_content", diagnostics };
-  }
+  if (typeof content !== "string" || !content.trim()) return { kind: "empty_response", detail: !choice ? "missing_choice" : "missing_content", diagnostics };
   return { kind: "ok", diagnostics };
 }
 
 function toMessages(parts = [], systemInstruction) {
-  const content = parts.map(part => {
-    if (typeof part?.text === "string") return part.text;
-    if (part?.inlineData?.data) return "[Inline document data omitted from text conversion.]";
-    return "";
-  }).filter(Boolean).join("\n\n");
-  return [
-    ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
-    { role: "user", content }
-  ];
+  const content = parts.map(part => typeof part?.text === "string" ? part.text : "").filter(Boolean).join("\n\n");
+  return [...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []), { role: "user", content }];
 }
 function normalizeJsonSchema(schema) {
   if (!schema || typeof schema !== "object" || Array.isArray(schema)) return schema;
   const result = {};
   for (const [key, value] of Object.entries(schema)) {
     if (key === "type" && typeof value === "string") result[key] = value.toLowerCase();
-    else if (key === "properties" && value && typeof value === "object") {
-      result[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, normalizeJsonSchema(child)]));
-    } else if (key === "items") result[key] = normalizeJsonSchema(value);
+    else if (key === "properties" && value && typeof value === "object") result[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, normalizeJsonSchema(child)]));
+    else if (key === "items") result[key] = normalizeJsonSchema(value);
     else result[key] = value;
   }
-  // Strict Structured Outputs requires every object to reject undeclared keys.
   if (result.type === "object" && !("additionalProperties" in result)) result.additionalProperties = false;
   return result;
 }
 function responseFormat(config = {}, mode = "schema") {
   if (config.responseMimeType !== "application/json") return undefined;
   if (mode === "object" || !config.responseSchema) return { type: "json_object" };
-  return {
-    type: "json_schema",
-    json_schema: {
-      name: "ellabrief_response",
-      strict: true,
-      schema: normalizeJsonSchema(config.responseSchema)
-    }
-  };
-}
-function makeBody({ model, messages, generationConfig = {}, jsonMode = "schema" }) {
-  const maxTokens = Math.max(256, Number(generationConfig.maxOutputTokens || DEFAULT_OUTPUT_TOKENS));
-  const body = {
-    model,
-    messages,
-    temperature: Number.isFinite(generationConfig.temperature) ? generationConfig.temperature : 0.2,
-    max_tokens: maxTokens,
-    stream: false
-  };
-  const format = responseFormat(generationConfig, jsonMode);
-  if (format) body.response_format = format;
-  if (model.includes("gpt-oss")) body.reasoning_effort = "low";
-  return body;
+  return { type: "json_schema", json_schema: { name: "ellabrief_response", strict: true, schema: normalizeJsonSchema(config.responseSchema) } };
 }
 function safeLog(stage, provider, model, kind, details = {}) {
-  // Never log prompts, document text, API keys, or provider response bodies.
-  console.info("[ellabrief-reasoning]", {
-    stage: String(stage || "reasoning").slice(0, 50), provider, model, kind,
-    ...details
-  });
-}
-function safeCauseDetails(cause) {
-  const name = String(cause?.name || "Error").slice(0, 80);
-  const code = String(cause?.code || cause?.cause?.code || "").slice(0, 80) || null;
-  const kind = cause?.kind || null;
-  const messageByKind = {
-    timeout: "Provider request timed out",
-    network_error: "Provider network request failed",
-    empty_response: "Provider returned no usable assistant content",
-    truncated_response: "Provider output reached its token limit",
-    invalid_response: "Application validation rejected provider output",
-    provider_error: "Provider request failed"
-  };
-  return {
-    errorName: name,
-    errorCode: code,
-    errorKind: kind,
-    errorSummary: messageByKind[kind] || (cause instanceof TypeError ? "Network/fetch failure" : "Provider request failed")
-  };
+  console.info("[ellabrief-reasoning]", { stage: String(stage || "reasoning").slice(0, 50), provider, model, kind, ...details });
 }
 function rateLimitHeaders(headers) {
   if (!headers?.get) return {};
-  const names = [
-    "retry-after", "x-ratelimit-limit-requests", "x-ratelimit-limit-tokens",
-    "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens",
-    "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"
-  ];
+  const names = ["retry-after", "x-ratelimit-limit-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"];
   return Object.fromEntries(names.map(name => [name, headers.get(name)]).filter(([, value]) => value !== null));
 }
-function makeError(classified, provider, model, status, payload) {
-  const error = new Error(classified.message);
-  Object.assign(error, classified, {
-    provider, model, httpStatus: classified.kind === "invalid_request" ? 400 : 503,
+function makeError(classified, candidate, status, payload = {}) {
+  return Object.assign(new Error(classified.message), classified, {
+    provider: candidate.provider, model: candidate.model,
+    httpStatus: classified.kind === "invalid_request" ? 400 : 503,
     providerStatus: status || null,
-    providerCode: String(payload?.error?.code || "").slice(0, 80)
+    providerCode: String(payload?.error?.code || payload?.error?.type || payload?.error?.status || "").slice(0, 80) || null
   });
-  return error;
 }
-function parseContent(payload) {
-  const result = classifyProviderPayload(payload);
-  if (result.kind !== "ok") {
-    const error = new Error(result.detail);
-    error.name = result.kind === "empty_response" ? "EmptyResponseError" : "Error";
-    error.kind = result.kind;
-    error.retry = true;
-    error.responseDiagnostics = result.diagnostics;
-    throw error;
+function candidates() {
+  const list = [];
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) for (const model of getGeminiAnalysisModels()) list.push({ provider: "gemini", model, key: geminiKey, kind: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent" });
+  const metaKey = process.env.META_MODEL_API_KEY || process.env.META_API_KEY;
+  if (metaKey) list.push({ provider: "meta", model: getMetaModel(), key: metaKey, kind: "chat", url: "https://api.meta.ai/v1/chat/completions" });
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) for (const model of getGroqReasoningModels()) list.push({ provider: "groq", model, key: groqKey, kind: "chat", url: "https://api.groq.com/openai/v1/chat/completions" });
+  const openaiKey = process.env.OPENAI_API_KEY;
+  if (openaiKey) list.push({ provider: "openai", model: getOpenAIModel(), key: openaiKey, kind: "chat", url: "https://api.openai.com/v1/chat/completions" });
+  return list;
+}
+function requestBody(candidate, messages, parts, systemInstruction, generationConfig, mode, stream = false) {
+  const maxTokens = Math.max(256, Number(generationConfig.maxOutputTokens || DEFAULT_OUTPUT_TOKENS));
+  if (candidate.kind === "gemini") {
+    const config = { temperature: Number.isFinite(generationConfig.temperature) ? generationConfig.temperature : 0.2, maxOutputTokens: maxTokens };
+    if (generationConfig.responseMimeType === "application/json") {
+      config.responseMimeType = "application/json";
+      if (generationConfig.responseSchema) config.responseSchema = generationConfig.responseSchema;
+    }
+    return {
+      ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
+      contents: [{ role: "user", parts: parts.filter(part => typeof part?.text === "string").map(part => ({ text: part.text })) }],
+      generationConfig
+        : config
+    };
   }
-  return payload.choices[0].message.content;
+  const body = { model: candidate.model, messages, temperature: Number.isFinite(generationConfig.temperature) ? generationConfig.temperature : 0.2, max_tokens: maxTokens, stream };
+  // Meta's Chat Completions endpoint is OpenAI-compatible. Use JSON-object mode
+  // rather than assuming every Muse model accepts OpenAI strict JSON Schema.
+  const format = candidate.provider === "meta" ? responseFormat(generationConfig, "object") : responseFormat(generationConfig, mode);
+  if (format) body.response_format = format;
+  if (candidate.model.includes("gpt-oss")) body.reasoning_effort = "low";
+  return body;
 }
-function actualTokens(payload, fallback) {
-  const usage = payload?.usage;
-  const total = Number(usage?.total_tokens || (Number(usage?.prompt_tokens || 0) + Number(usage?.completion_tokens || 0)));
-  return Number.isFinite(total) && total > 0 ? total : fallback;
+function extractResult(candidate, payload) {
+  if (candidate.kind === "gemini") {
+    const choice = payload?.candidates?.[0];
+    const text = (choice?.content?.parts || []).map(part => typeof part.text === "string" ? part.text : "").join("");
+    const finishReason = choice?.finishReason || "STOP";
+    const diagnostics = { choiceCount: Array.isArray(payload?.candidates) ? payload.candidates.length : 0, finishReason, messageContentType: typeof text, messageContentLength: text.length, promptTokens: payload?.usageMetadata?.promptTokenCount || null, completionTokens: payload?.usageMetadata?.candidatesTokenCount || null };
+    if (finishReason === "MAX_TOKENS") return { kind: "truncated_response", diagnostics };
+    if (!text.trim()) return { kind: "empty_response", diagnostics };
+    return { kind: "ok", text, finishReason, diagnostics, usage: payload?.usageMetadata?.totalTokenCount || null };
+  }
+  const result = classifyProviderPayload(payload);
+  return { ...result, text: result.kind === "ok" ? payload.choices[0].message.content : "", finishReason: payload?.choices?.[0]?.finish_reason || "stop", usage: payload?.usage?.total_tokens || null };
+}
+function actualTokens(payload, fallback, candidate) {
+  const usage = candidate.kind === "gemini" ? payload?.usageMetadata?.totalTokenCount : payload?.usage?.total_tokens;
+  return Number(usage) > 0 ? Number(usage) : fallback;
+}
+function causeDetails(cause) {
+  return { errorName: String(cause?.name || "Error").slice(0, 80), errorCode: String(cause?.code || cause?.cause?.code || "").slice(0, 80) || null, errorKind: cause?.kind || null };
+}
+async function postCandidate(candidate, { messages, parts, systemInstruction, generationConfig, mode, stream, timeout, fetchImpl }) {
+  const response = await fetchImpl(candidate.url + (candidate.kind === "gemini" && stream ? "?alt=sse" : ""), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(candidate.kind === "gemini" ? { "x-goog-api-key": candidate.key } : { Authorization: "Bearer " + candidate.key }) },
+    body: JSON.stringify(requestBody(candidate, messages, parts, systemInstruction, generationConfig, mode, stream)),
+    signal: AbortSignal.timeout(timeout)
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw makeError(classifyReasoningError(response.status, payload), candidate, response.status, payload);
+  }
+  return response;
 }
 
-export async function generateWithFallback({
-  stage, parts = [], systemInstruction, generationConfig = {}, timeout = 45000,
-  deadlineAt, onFallback, fetchImpl = fetch, validateResponse
-} = {}) {
-  if (Number.isFinite(deadlineAt) && deadlineAt <= Date.now()) {
-    throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
-  }
+export async function generateWithFallback({ stage, parts = [], systemInstruction, generationConfig = {}, timeout = 45000, deadlineAt, onFallback, fetchImpl = fetch, validateResponse } = {}) {
+  if (Number.isFinite(deadlineAt) && deadlineAt <= Date.now()) throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
   const messages = toMessages(parts, systemInstruction);
-  const groqKey = process.env.GROQ_API_KEY;
-  const routerKey = process.env.OPENROUTER_API_KEY;
-  const groqModels = groqKey ? getGroqReasoningModels() : [];
-  const routerModels = routerKey ? getOpenRouterModels() : [];
-  if (!groqModels.length && !routerModels.length) {
-    throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503, userMessage: "EllaBrief's AI service is not configured yet. Please try again later." });
-  }
-  const candidates = [
-    ...groqModels.map(model => ({ provider: "groq", model, key: groqKey, url: "https://api.groq.com/openai/v1/chat/completions" })),
-    ...routerModels.map(model => ({ provider: "openrouter", model, key: routerKey, url: "https://openrouter.ai/api/v1/chat/completions" }))
-  ];
-  let lastError;
-  let fallbackTriggered = false;
+  const providerCandidates = candidates();
+  if (!providerCandidates.length) throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503, userMessage: "EllaBrief's AI service is not configured yet. Please try again later." });
+  let lastError, fallbackTriggered = false;
   const outputTokens = Math.max(256, Number(generationConfig.maxOutputTokens || DEFAULT_OUTPUT_TOKENS));
-  for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-    const candidate = candidates[candidateIndex];
-    if (Number.isFinite(deadlineAt) && deadlineAt - Date.now() <= 0) {
-      throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
-    }
+  for (let index = 0; index < providerCandidates.length; index++) {
+    const candidate = providerCandidates[index];
+    if (Number.isFinite(deadlineAt) && deadlineAt - Date.now() <= 0) throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
     const estimate = estimateRequestTokens(messages, outputTokens);
-    // No in-memory TPM preflight: Vercel instances do not share state.
-    // Groq's organization-level limits and response headers are authoritative.
-    safeLog(stage, candidate.provider, candidate.model, "attempt", {
-      attempt: candidateIndex + 1, estimatedTokens: estimate, outputTokenLimit: outputTokens
-    });
-    let jsonMode = "schema";
-    for (let attempt = 0; attempt < (generationConfig.responseMimeType === "application/json" ? 2 : 1); attempt++) {
+    safeLog(stage, candidate.provider, candidate.model, "attempt", { attempt: index + 1, estimatedTokens: estimate, outputTokenLimit: outputTokens });
+    let mode = "schema";
+    const attempts = generationConfig.responseMimeType === "application/json" && candidate.provider !== "meta" ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
       const remaining = Number.isFinite(deadlineAt) ? deadlineAt - Date.now() : timeout;
-      if (remaining <= 0) {
-        throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
-      }
-      const requestTimeout = Math.max(1, Math.min(timeout, remaining));
+      if (remaining <= 0) throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
       try {
-        const response = await fetchImpl(candidate.url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + candidate.key,
-            ...(candidate.provider === "openrouter" ? { "HTTP-Referer": process.env.OPENROUTER_SITE_URL || process.env.APP_URL || "https://ellabrief.com", "X-Title": "EllaBrief" } : {})
-          },
-          body: JSON.stringify(makeBody({ ...candidate, messages, generationConfig, jsonMode })),
-          signal: AbortSignal.timeout(requestTimeout)
-        });
+        const response = await postCandidate(candidate, { messages, parts, systemInstruction, generationConfig, mode, timeout: Math.max(1, Math.min(timeout, remaining)), fetchImpl });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const classified = classifyReasoningError(response.status, payload);
-          // A rejected Groq credential should bypass the remaining Groq models
-          // and try the independently configured OpenRouter credential.
-          if (candidate.provider === "groq" && routerKey && classified.kind === "configuration") {
-            classified.retry = true;
-            const routerIndex = candidates.findIndex(item => item.provider === "openrouter");
-            if (routerIndex >= 0) candidateIndex = routerIndex - 1;
-          }
-          lastError = makeError(classified, candidate.provider, candidate.model, response.status, payload);
-          // Groq model IDs share the organisation quota. A 429/TPM response
-          // should skip the second Groq model and use the independent router.
-          if (candidate.provider === "groq" && classified.kind === "rate_limit" && routerKey) {
-            const routerIndex = candidates.findIndex(item => item.provider === "openrouter");
-            if (routerIndex >= 0) candidateIndex = routerIndex - 1;
-          }
-          safeLog(stage, candidate.provider, candidate.model, classified.kind, {
-            status: response.status,
-            providerCode: String(payload?.error?.code || payload?.error?.type || "").slice(0, 80) || null,
-            responseLength: 0,
-            rateLimits: rateLimitHeaders(response.headers)
-          });
-          if (["json_validation", "unsupported_format"].includes(classified.kind) && attempt === 0) {
-            jsonMode = "object";
-            continue;
-          }
-          if (!classified.retry) throw lastError;
+        const extracted = extractResult(candidate, payload);
+        if (extracted.kind !== "ok") {
+          lastError = Object.assign(new Error(extracted.kind), { kind: extracted.kind, retry: true, provider: candidate.provider, model: candidate.model, httpStatus: 503, responseDiagnostics: extracted.diagnostics });
+          safeLog(stage, candidate.provider, candidate.model, extracted.kind, { ...extracted.diagnostics, rateLimits: rateLimitHeaders(response.headers) });
           break;
         }
-        const text = parseContent(payload);
         let validated;
         if (validateResponse) {
-          try {
-            validated = await validateResponse({ provider: candidate.provider, model: candidate.model, text, payload, finishReason: payload.choices?.[0]?.finish_reason || "stop" });
-          } catch (cause) {
-            lastError = Object.assign(new Error("The provider response failed application validation."), {
-              kind: "invalid_response", retry: true, provider: candidate.provider,
-              model: candidate.model, httpStatus: 502
-            });
-            safeLog(stage, candidate.provider, candidate.model, "invalid_response", {
-              ...safeCauseDetails(cause),
-              ...classifyProviderPayload(payload).diagnostics,
-              validationErrorName: String(cause?.name || "Error").slice(0, 80),
-              validationFailureType: cause?.validationCode || (cause?.name === "SyntaxError" ? "invalid_json" : "application_validation"),
-              validationPath: typeof cause?.validationPath === "string" ? cause.validationPath.slice(0, 120) : null,
-              validationIssueCount: Array.isArray(cause?.issues) ? cause.issues.length : null,
-              validationIssueCodes: Array.isArray(cause?.issues) ? cause.issues.slice(0, 8).map(issue => String(issue?.code || "unknown").slice(0, 40)) : []
-            });
-            if (attempt === 0 && jsonMode === "schema") {
-              jsonMode = "object";
-              continue;
-            }
+          try { validated = await validateResponse({ provider: candidate.provider, model: candidate.model, text: extracted.text, payload, finishReason: extracted.finishReason }); }
+          catch (cause) {
+            lastError = Object.assign(new Error("The provider response failed application validation."), { kind: "invalid_response", retry: true, provider: candidate.provider, model: candidate.model, httpStatus: 502 });
+            safeLog(stage, candidate.provider, candidate.model, "invalid_response", { ...causeDetails(cause), ...extracted.diagnostics, validationErrorName: String(cause?.name || "Error").slice(0, 80), validationFailureType: cause?.validationCode || (cause?.name === "SyntaxError" ? "invalid_json" : "application_validation"), validationPath: typeof cause?.validationPath === "string" ? cause.validationPath.slice(0, 120) : null });
+            if (attempt === 0 && mode === "schema" && candidate.provider !== "gemini") { mode = "object"; continue; }
             break;
           }
         }
-        const usage = actualTokens(payload, estimate);
-        safeLog(stage, candidate.provider, candidate.model, "success", {
-          status: response.status,
-          estimatedTokens: estimate,
-          promptTokens: Number(payload?.usage?.prompt_tokens || 0) || null,
-          completionTokens: Number(payload?.usage?.completion_tokens || 0) || null,
-          totalTokens: usage,
-          responseLength: text.length,
-          finishReason: payload.choices?.[0]?.finish_reason || "stop",
-          rateLimits: rateLimitHeaders(response.headers)
-        });
-        return {
-          provider: candidate.provider, model: candidate.model, text, payload,
-          finishReason: payload.choices?.[0]?.finish_reason || "stop",
-          ...(validateResponse ? { validated } : {}),
-          fallbackTriggered
-        };
+        const usage = actualTokens(payload, estimate, candidate);
+        safeLog(stage, candidate.provider, candidate.model, "success", { status: response.status, estimatedTokens: estimate, totalTokens: usage, responseLength: extracted.text.length, finishReason: extracted.finishReason, rateLimits: rateLimitHeaders(response.headers) });
+        return { provider: candidate.provider, model: candidate.model, text: extracted.text, payload, finishReason: extracted.finishReason, ...(validateResponse ? { validated } : {}), fallbackTriggered };
       } catch (cause) {
         if (cause?.provider) lastError = cause;
         else {
           const classified = classifyReasoningError(0, {}, cause);
-          lastError = makeError({ ...classified, retry: cause?.retry ?? classified.retry }, candidate.provider, candidate.model, 0, {});
+          lastError = makeError({ ...classified, retry: cause?.retry ?? classified.retry }, candidate, 0, {});
         }
-        safeLog(stage, candidate.provider, candidate.model, lastError.kind || "provider_error", {
-          ...safeCauseDetails(cause),
-          providerStatus: lastError.providerStatus || null,
-          providerCode: lastError.providerCode || null,
-          ...(cause?.responseDiagnostics || {})
-        });
+        safeLog(stage, candidate.provider, candidate.model, lastError.kind || "provider_error", { ...causeDetails(cause), providerStatus: lastError.providerStatus || null, providerCode: lastError.providerCode || null });
         if (!lastError.retry) throw lastError;
+        if (["json_validation", "unsupported_format"].includes(lastError.kind) && attempt === 0 && candidate.provider !== "meta") { mode = "object"; continue; }
         break;
       }
     }
     fallbackTriggered = true;
-    const next = candidates[candidates.indexOf(candidate) + 1];
+    const next = providerCandidates[index + 1];
     if (next) onFallback?.(next.model);
   }
   throw lastError || Object.assign(new Error("The AI service is unavailable."), { kind: "provider_unavailable", httpStatus: 503 });
 }
 
-export async function streamWithFallback({
-  stage, parts = [], systemInstruction, generationConfig = {}, timeout = 60000,
-  deadlineAt, onToken, onFallback, fetchImpl = fetch
-} = {}) {
+export async function streamWithFallback({ stage, parts = [], systemInstruction, generationConfig = {}, timeout = 60000, deadlineAt, onToken, onFallback, fetchImpl = fetch } = {}) {
   const messages = toMessages(parts, systemInstruction);
-  const candidates = [
-    ...(process.env.GROQ_API_KEY ? getGroqReasoningModels().map(model => ({ provider: "groq", model, key: process.env.GROQ_API_KEY, url: "https://api.groq.com/openai/v1/chat/completions" })) : []),
-    ...(process.env.OPENROUTER_API_KEY ? getOpenRouterModels().map(model => ({ provider: "openrouter", model, key: process.env.OPENROUTER_API_KEY, url: "https://openrouter.ai/api/v1/chat/completions" })) : [])
-  ];
-  if (!candidates.length) throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503 });
+  const providerCandidates = candidates();
+  if (!providerCandidates.length) throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503 });
   let lastError;
-  for (let index = 0; index < candidates.length; index++) {
-    const candidate = candidates[index];
+  for (let index = 0; index < providerCandidates.length; index++) {
+    const candidate = providerCandidates[index];
     const remaining = Number.isFinite(deadlineAt) ? deadlineAt - Date.now() : timeout;
     if (remaining <= 0) throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
     let emitted = "";
     safeLog(stage, candidate.provider, candidate.model, "stream_attempt", { attempt: index + 1 });
     try {
-      const response = await fetchImpl(candidate.url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + candidate.key,
-          ...(candidate.provider === "openrouter" ? { "HTTP-Referer": process.env.OPENROUTER_SITE_URL || process.env.APP_URL || "https://ellabrief.com", "X-Title": "EllaBrief" } : {})
-        },
-        body: JSON.stringify({ ...makeBody({ ...candidate, messages, generationConfig }), stream: true }),
-        signal: AbortSignal.timeout(Math.min(timeout, remaining))
-      });
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        const classified = classifyReasoningError(response.status, payload);
-        lastError = makeError(classified, candidate.provider, candidate.model, response.status, payload);
-        safeLog(stage, candidate.provider, candidate.model, classified.kind, {
-          status: response.status,
-          providerCode: String(payload?.error?.code || payload?.error?.type || "").slice(0, 80) || null,
-          responseLength: 0,
-          rateLimits: rateLimitHeaders(response.headers)
-        });
-        if (!classified.retry) throw lastError;
-      } else if (!response.body) {
-        throw Object.assign(new Error("The provider returned no stream."), { kind: "empty_response", retry: true });
-      } else {
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        const consume = frame => {
-          for (const line of frame.split(/\r?\n/)) {
-            if (!line.startsWith("data:")) continue;
-            const raw = line.slice(5).trim();
-            if (!raw || raw === "[DONE]") continue;
-            let payload;
-            try { payload = JSON.parse(raw); } catch { continue; }
-            const delta = payload.choices?.[0]?.delta?.content;
-            if (typeof delta === "string" && delta) {
-              emitted += delta;
-              onToken?.(delta);
-            }
-          }
-        };
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            let boundary;
-            while ((boundary = buffer.indexOf("\n\n")) >= 0) {
-              consume(buffer.slice(0, boundary));
-              buffer = buffer.slice(boundary + 2);
-            }
-          }
-          buffer += decoder.decode();
-          if (buffer.trim()) consume(buffer);
-        } finally { reader.releaseLock(); }
-        if (emitted.trim()) {
-          safeLog(stage, candidate.provider, candidate.model, "stream_success", {
-            status: response.status, responseLength: emitted.length,
-            rateLimits: rateLimitHeaders(response.headers)
-          });
-          return { provider: candidate.provider, model: candidate.model, text: emitted };
+      const response = await postCandidate(candidate, { messages, parts, systemInstruction, generationConfig, mode: "object", stream: true, timeout: Math.max(1, Math.min(timeout, remaining)), fetchImpl });
+      if (!response.body) throw Object.assign(new Error("The provider returned no stream."), { kind: "empty_response", retry: true });
+      const reader = response.body.getReader(), decoder = new TextDecoder();
+      let buffer = "";
+      const consume = frame => {
+        for (const line of frame.split(/\r?\n/)) {
+          if (!line.startsWith("data:")) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === "[DONE]") continue;
+          let payload; try { payload = JSON.parse(raw); } catch { continue; }
+          const delta = candidate.kind === "gemini"
+            ? (payload.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("")
+            : payload.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta) { emitted += delta; onToken?.(delta); }
         }
-        lastError = Object.assign(new Error("The provider returned an empty stream."), { kind: "empty_response", retry: true });
+      };
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let boundary;
+          while ((boundary = buffer.indexOf("\n\n")) >= 0) { consume(buffer.slice(0, boundary)); buffer = buffer.slice(boundary + 2); }
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) consume(buffer);
+      } finally { reader.releaseLock(); }
+      if (emitted.trim()) {
+        safeLog(stage, candidate.provider, candidate.model, "stream_success", { status: response.status, responseLength: emitted.length, rateLimits: rateLimitHeaders(response.headers) });
+        return { provider: candidate.provider, model: candidate.model, text: emitted };
       }
+      lastError = Object.assign(new Error("The provider returned an empty stream."), { kind: "empty_response", retry: true });
     } catch (cause) {
       if (emitted) throw Object.assign(new Error("The response stream was interrupted."), { kind: "stream_interrupted", httpStatus: 502, userMessage: "The response was interrupted. Please ask again; no partial answer was saved." });
-      lastError = cause?.provider ? cause : Object.assign(new Error("The AI service could not complete the stream."), { ...classifyReasoningError(0, {}, cause), retry: true });
-      safeLog(stage, candidate.provider, candidate.model, lastError.kind || "stream_error", {
-        ...safeCauseDetails(cause),
-        providerStatus: lastError.providerStatus || null,
-        providerCode: lastError.providerCode || null,
-        responseLength: emitted.length
-      });
+      const classified = classifyReasoningError(0, {}, cause);
+      lastError = cause?.provider ? cause : Object.assign(new Error("The AI service could not complete the stream."), { ...classified, retry: true });
+      safeLog(stage, candidate.provider, candidate.model, lastError.kind || "stream_error", { ...causeDetails(cause), providerStatus: lastError.providerStatus || null, providerCode: lastError.providerCode || null });
     }
     if (emitted) throw Object.assign(new Error("The response stream was interrupted."), { kind: "stream_interrupted", httpStatus: 502 });
-    if (index < candidates.length - 1) onFallback?.(candidates[index + 1].model);
+    if (index < providerCandidates.length - 1) onFallback?.(providerCandidates[index + 1].model);
   }
   throw lastError || Object.assign(new Error("The AI service is unavailable."), { kind: "provider_unavailable", httpStatus: 503 });
 }
