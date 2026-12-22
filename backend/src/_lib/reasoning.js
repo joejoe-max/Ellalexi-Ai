@@ -255,11 +255,11 @@ export async function streamWithFallback({ stage, parts = [], systemInstruction,
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true }).replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n");
+          buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
           let boundary;
           while ((boundary = buffer.indexOf("\n\n")) >= 0) { consume(buffer.slice(0, boundary)); buffer = buffer.slice(boundary + 2); }
         }
-        buffer += decoder.decode().replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n");
+        buffer += decoder.decode().replace(/\r\n/g, "\n").replace(/\r/g, "\n");
         if (buffer.trim()) consume(buffer);
       } finally { reader.releaseLock(); }
       if (emitted.trim()) {
