@@ -152,7 +152,8 @@ function causeDetails(cause) {
   return { errorName: String(cause?.name || "Error").slice(0, 80), errorCode: String(cause?.code || cause?.cause?.code || "").slice(0, 80) || null, errorKind: cause?.kind || null };
 }
 async function postCandidate(candidate, { messages, parts, systemInstruction, generationConfig, mode, stream, timeout, fetchImpl }) {
-  const response = await fetchImpl(candidate.url + (candidate.kind === "gemini" && stream ? "?alt=sse" : ""), {
+  const endpoint = candidate.kind === "gemini" && stream ? candidate.url.replace(":generateContent", ":streamGenerateContent") + "?alt=sse" : candidate.url;
+  const response = await fetchImpl(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(candidate.kind === "gemini" ? { "x-goog-api-key": candidate.key } : { Authorization: "Bearer " + candidate.key }) },
     body: JSON.stringify(requestBody(candidate, messages, parts, systemInstruction, generationConfig, mode, stream)),
@@ -211,8 +212,8 @@ export async function generateWithFallback({ stage, parts = [], systemInstructio
           lastError = makeError({ ...classified, retry: cause?.retry ?? classified.retry }, candidate, 0, {});
         }
         safeLog(stage, candidate.provider, candidate.model, lastError.kind || "provider_error", { ...causeDetails(cause), providerStatus: lastError.providerStatus || null, providerCode: lastError.providerCode || null });
-        if (!lastError.retry) throw lastError;
         if (["json_validation", "unsupported_format"].includes(lastError.kind) && attempt === 0 && candidate.provider !== "meta") { mode = "object"; continue; }
+        // A provider-specific auth/configuration failure must not block the remaining providers.
         break;
       }
     }
