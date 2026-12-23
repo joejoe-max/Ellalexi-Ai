@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {ArrowLeft,ArrowUpRight,Scale,ShieldCheck,HeartHandshake,BookOpen,Users,VolumeX,FileCheck2,Quote,Facebook,Linkedin,GraduationCap,Mic2,Handshake} from "lucide-react";
+import {ArrowLeft,ArrowUpRight,Scale,ShieldCheck,HeartHandshake,BookOpen,Users,VolumeX,FileCheck2,Quote,Facebook,Linkedin} from "lucide-react";
 
 const profileUrl = "https://ng.linkedin.com/in/itoro-gabriel-4b5623252";
 const initiatives = [
