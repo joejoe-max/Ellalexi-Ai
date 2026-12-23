@@ -15,7 +15,6 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   let y = 24;
-  let pageHasContent = false;
 
   const setText = (size, style = "normal", color = INK) => {
     doc.setFont("helvetica", style);
@@ -26,7 +25,6 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
   const newPage = () => {
     doc.addPage();
     y = 25;
-    pageHasContent = false;
   };
 
   const ensureSpace = (height) => {
@@ -42,7 +40,6 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
       ensureSpace(leading + gap);
       doc.text(line, PAGE.left + indent, y);
       y += leading;
-      pageHasContent = true;
     }
     y += gap;
   };
