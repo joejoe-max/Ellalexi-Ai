@@ -1,6 +1,7 @@
 function notifyRequestLimit(code, retryAfterSeconds = 0) {
  const applicationCodes = ["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy"];
- if (!applicationCodes.includes(code) && code !== "rate_limit") return;
+ const providerCodes = ["rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"];
+ if (!applicationCodes.includes(code) && !providerCodes.includes(code)) return;
  const type = code === "app_rate_limit" ? "usage"
   : code === "app_concurrency_limit" ? "concurrency"
   : code === "app_cooldown" ? "cooldown"
