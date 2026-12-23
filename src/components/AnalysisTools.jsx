@@ -33,7 +33,6 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
    // Re-upload originals only when exact wording or a source location is requested.
    if(questionNeedsSource(question.trim()))files.forEach(file=>body.append("documents",file));
    const r=await fetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
-   if(!r.ok)throw new Error("Follow-up unavailable. Please try again.");
    let receivedComplete=false;
    await consumeSSE(r,{
     signal:controller.signal,
@@ -49,7 +48,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
   }catch(err){
    if(err?.name==="AbortError"){
     setAskError("The request took too long and was stopped. Please try a shorter question or try again.");
-   }else{
+   }else if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit"].includes(err.code)){
     setAskError(err.message||"Follow-up unavailable.");
    }
    setStreamingAnswer("");
