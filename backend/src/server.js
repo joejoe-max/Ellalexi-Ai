@@ -5,6 +5,7 @@ import analyze from "./documents/analyze.js";
 import ask from "./documents/ask.js";
 import extract from "./documents/extract.js";
 import verify from "./legal/verify.js";
+import { createAbuseProtection } from "./middleware/abuseProtection.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8080);
@@ -15,6 +16,9 @@ const allowedOrigins = new Set(configuredOrigins.length
   : ["http://localhost:5173", "http://localhost:4173"]);
 
 app.disable("x-powered-by");
+// Pxxl currently sits in front of the Node service; trust one proxy hop by default.
+// Override TRUST_PROXY_HOPS if the hosting topology is different.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
 // Log request arrival and completion without recording query strings,
 // request bodies, uploaded files, credentials, or other document contents.
@@ -79,6 +83,8 @@ app.get("/health", (_req, res) => res.status(200).json({
   service: "ellabrief-api",
   timestamp: new Date().toISOString()
 }));
+
+app.use("/api", createAbuseProtection());
 
 app.post("/api/documents/analyze", analyze);
 app.post("/api/documents/ask", ask);
