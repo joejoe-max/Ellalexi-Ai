@@ -19,12 +19,6 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   let y = 25;
-  const text = (value, size = 9, style = "normal", color = C.ink) => {
-    doc.setFont("helvetica", style);
-    doc.setFontSize(size);
-    doc.setTextColor(...color);
-    doc.text(String(value), PAGE.left, y);
-  };
   const set = (size = 9, style = "normal", color = C.ink) => {
     doc.setFont("helvetica", style);
     doc.setFontSize(size);
