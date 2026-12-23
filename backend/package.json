@@ -7,7 +7,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "check": "find src -name '*.js' -exec node --check {} \\;",
-    "test": "node --test"
+    "test": "node --test test/abuseProtection.node.js"
   },
   "engines": {
     "node": ">=22"
