@@ -3,7 +3,7 @@ import {useMemo,useState,useRef} from "react";
 import {Download,MessageCircle,Send,LoaderCircle,ClipboardCheck} from "lucide-react";
 import {buildBeforeYouSignChecklist} from "../lib/beforeYouSign.js";
 import {downloadAnalysisReport} from "../lib/pdfReport.js";
-import {consumeSSE} from "../lib/sse.js";
+import {consumeSSE,requestFetch} from "../lib/sse.js";
 import MarkdownMessage from "./MarkdownMessage.jsx";
 
 const ASK_TIMEOUT_MS = 90000;
@@ -32,7 +32,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
    body.append("legalReview",JSON.stringify(legalReview||null));
    // Re-upload originals only when exact wording or a source location is requested.
    if(questionNeedsSource(question.trim()))files.forEach(file=>body.append("documents",file));
-   const r=await fetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
+   const r=await requestFetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
    let receivedComplete=false;
    await consumeSSE(r,{
     signal:controller.signal,
