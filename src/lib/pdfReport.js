@@ -151,13 +151,22 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
   doc.roundedRect(27, 133, 156, 65, 3, 3, "FD");
   set(7.2, "bold", C.olive);
   doc.text("DOCUMENT UNDER REVIEW", 105, 147, { align: "center" });
-  const fileName = safe(documents[0]?.name, "Uploaded document");
-  const titleLines = doc.splitTextToSize(fileName, 137);
-  set(16, "bold", C.oliveDark);
+  const originalName = safe(documents[0]?.name, "Uploaded document").replace(/\\.[^.]+$/, "");
+  const shortName = originalName
+    .replace(/[_-]+/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .split(" ")
+    .slice(0, 7)
+    .join(" ")
+    .slice(0, 46)
+    .trim() || "Uploaded document";
+  const titleLines = doc.splitTextToSize("Brief Report on " + shortName, 137);
+  set(titleLines.length > 2 ? 13 : 16, "bold", C.oliveDark);
   doc.text(titleLines, 105, 161, { align: "center" });
   set(8, "normal", C.muted);
   const detail = documents.length > 1 ? documents.length + " documents included in this review" : (documents[0]?.type || "Document review");
-  doc.text(detail, 105, Math.min(185, 162 + titleLines.length * 7), { align: "center" });
+  doc.text(detail, 105, Math.min(185, 163 + titleLines.length * 6), { align: "center" });
 
   set(7.3, "bold", C.olive);
   doc.text("PREPARED WITH ELLABRIEF", 105, 222, { align: "center" });
@@ -289,6 +298,10 @@ export async function downloadAnalysisReport({ analysis = {}, documents = [], le
     doc.text(page + " / " + pageCount, PAGE.right, 289, { align: "right" });
   }
 
-  const base = (documents[0]?.name || "document-review").replace(/\\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "").slice(0, 50) || "document-review";
-  doc.save("ellabrief-" + base + "-review.pdf");
+  const downloadName = shortName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 42) || "document";
+  doc.save("EllaBrief - Brief Report on " + downloadName + ".pdf");
 }
