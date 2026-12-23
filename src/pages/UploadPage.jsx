@@ -48,6 +48,7 @@ export default function UploadPage(){
   const[drag,setDrag]=useState(false);
   const[error,setError]=useState("");
   const[loading,setLoading]=useState(false);
+  const[processingMessage,setProcessingMessage]=useState("Reading your documents…");
   const[result,setResult]=useState(null);
   const[legalReview,setLegalReview]=useState(null);
   const[sessionReady,setSessionReady]=useState(false);
@@ -63,17 +64,18 @@ export default function UploadPage(){
   async function submit(){
     const issue=validateFiles(files);if(issue){setError(issue);return;}
     setLoading(true);setError("");setResult(null);setLegalReview(null);setLegalExpanded(false);
+    setProcessingMessage("Reading your documents…");
     const body=new FormData();files.forEach(f=>body.append("documents",f));
     try{
       const response=await fetch(apiUrl("/api/documents/analyze"),{method:"POST",body});
       let completed=null;
-      await consumeSSE(response,{onEvent:(event,data)=>{if(event==="status")setError("");if(event==="complete")completed=data;}});
+      await consumeSSE(response,{onEvent:(event,data)=>{if(event==="status"){setError("");if(data.message)setProcessingMessage(data.message);}if(event==="fallback")setProcessingMessage(data.message||"Trying another AI service…");if(event==="complete")completed=data;}});
       if(!completed)throw new Error("The analysis did not return a complete result. Please try again.");
       setError("");setResult(completed);setLegalReview({loading:true});
       try{
         const lr=await fetch(apiUrl("/api/legal/verify"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
         let ld=null;
-        await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
+        await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="status"&&data.message)setProcessingMessage(data.message);if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
         if(!ld)throw new Error("Legal verification did not return a complete result.");
         setLegalReview({data:ld});
       }catch(le){setLegalReview({error:le.message||"Legal verification unavailable."});}
@@ -107,7 +109,7 @@ export default function UploadPage(){
       </div>
       {files.length>0&&<div className="selected-files"><div className="upload-section-label"><span>SELECTED DOCUMENTS</span><span>{files.length} / {MAX_FILES}</span></div>{files.map((f,i)=><div className="selected-file" key={f.name+f.lastModified+i}><span className="file-type-icon"><FileText size={18}/></span><span className="file-details"><b>{f.name}</b><small>{size(f.size)} · {f.name.toLowerCase().endsWith(".pdf")?"PDF document":"Word document"}</small></span><button type="button" className="remove-file" aria-label={`Remove ${f.name}`} onClick={()=>remove(i)}><Trash2 size={16}/></button></div>)}<div className="upload-total">{size(files.reduce((n,f)=>n+f.size,0))} of {size(MAX_TOTAL_BYTES)} total</div></div>}
       {error&&<div className="upload-error" role="alert"><XCircle size={17}/>{error}</div>}
-      <button className="process-button" type="button" disabled={!files.length||loading} onClick={submit}>{loading?<><LoaderCircle className="spin" size={17}/> Reading and analysing documents…</>:<><FileUp size={17}/> Analyse documents <ArrowRight size={16}/></>}</button>
+      <button className="process-button" type="button" disabled={!files.length||loading} onClick={submit}>{loading?<><LoaderCircle className="spin" size={17}/> {processingMessage}</>:<><FileUp size={17}/> Analyse documents <ArrowRight size={16}/></>}</button>
     </div>
 
     {analysis&&<div className="analysis-workspace" aria-live="polite">

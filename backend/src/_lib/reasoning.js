@@ -4,6 +4,8 @@ const DEFAULT_GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 const DEFAULT_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const DEFAULT_META_MODEL = "muse-spark-1.3";
 const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+const DEFAULT_FREE_GATEWAY_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_FREE_GATEWAY_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DEFAULT_OUTPUT_TOKENS = 1000;
 
 const csv = value => String(value || "").split(",").map(item => item.trim()).filter(Boolean);
@@ -17,6 +19,15 @@ export function getGeminiAnalysisModels() {
 }
 export function getMetaModel() { return process.env.META_MODEL_API_MODEL || DEFAULT_META_MODEL; }
 export function getOpenRouterModel() { return process.env.OPENROUTER_REASONING_MODEL || DEFAULT_OPENROUTER_MODEL; }
+export function getFreeGatewayModel() { return process.env.FREE_GATEWAY_MODEL || DEFAULT_FREE_GATEWAY_MODEL; }
+export function getReasoningProviderOrder(stage) {
+  const feature = String(stage || "default").replace(/[^a-z0-9]/gi, "_").toUpperCase();
+  const confidentialStages = new Set(["document_analysis", "legal_verification", "legal_principles", "follow_up", "cross_document_comparison", "assistant_ask_ella", "assistant_court_procedures", "assistant_emergency_mode"]);
+  const configured = [...new Set(csv(process.env[`AI_PROVIDER_ORDER_${feature}`]).filter(provider => ["gemini", "groq", "free", "openrouter", "meta"].includes(provider) && !(provider === "free" && confidentialStages.has(stage))))];
+  const defaults = ["follow_up", "assistant_ask_ella"].includes(stage) ? ["groq", "gemini", "openrouter", "meta"] : ["gemini", "groq", "openrouter", "meta"];
+  if (stage === "daily_tea") defaults.splice(2, 0, "free");
+  return configured.length ? [...configured, ...defaults.filter(provider => !configured.includes(provider))] : defaults;
+}
 
 export function classifyReasoningError(status, payload = {}, cause) {
   const code = String(payload?.error?.code || payload?.error?.type || payload?.error?.status || "").toLowerCase();
@@ -95,17 +106,30 @@ function makeError(classified, candidate, status, payload = {}) {
     providerCode: String(payload?.error?.code || payload?.error?.type || payload?.error?.status || "").slice(0, 80) || null
   });
 }
-function candidates() {
-  const list = [];
+function candidates(stage) {
+  const available = new Map();
   const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey) for (const model of getGeminiAnalysisModels()) list.push({ provider: "gemini", model, key: geminiKey, kind: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent" });
-  const metaKey = process.env.META_MODEL_API_KEY || process.env.META_API_KEY;
-  if (metaKey) list.push({ provider: "meta", model: getMetaModel(), key: metaKey, kind: "chat", url: "https://api.meta.ai/v1/chat/completions" });
+  if (geminiKey) available.set("gemini", getGeminiAnalysisModels().map(model => ({ provider: "gemini", model, key: geminiKey, kind: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent" })));
   const groqKey = process.env.GROQ_API_KEY;
-  if (groqKey) for (const model of getGroqReasoningModels()) list.push({ provider: "groq", model, key: groqKey, kind: "chat", url: "https://api.groq.com/openai/v1/chat/completions" });
+  if (groqKey) available.set("groq", getGroqReasoningModels().map(model => ({ provider: "groq", model, key: groqKey, kind: "chat", url: "https://api.groq.com/openai/v1/chat/completions" })));
+  const freeKey = process.env.FREE_GATEWAY_API_KEY;
+  const freeUrl = process.env.FREE_GATEWAY_BASE_URL || DEFAULT_FREE_GATEWAY_URL;
+  if (freeKey && freeUrl) {
+    try {
+      const url = new URL(freeUrl);
+      if (["https:", "http:"].includes(url.protocol)) {
+        const base = url.href.replace(/\/$/, "");
+        const endpoint = base.endsWith("/chat/completions") ? base : base + "/chat/completions";
+        available.set("free", [{ provider: "free", model: getFreeGatewayModel(), key: freeKey, kind: "chat", url: endpoint }]);
+      }
+    }
+    catch { /* Invalid optional gateway configuration stays unavailable. */ }
+  }
   const openRouterKey = process.env.OPENROUTER_API_KEY;
-  if (openRouterKey) list.push({ provider: "openrouter", model: getOpenRouterModel(), key: openRouterKey, kind: "chat", url: "https://openrouter.ai/api/v1/chat/completions" });
-  return list;
+  if (openRouterKey) available.set("openrouter", [{ provider: "openrouter", model: getOpenRouterModel(), key: openRouterKey, kind: "chat", url: "https://openrouter.ai/api/v1/chat/completions" }]);
+  const metaKey = process.env.META_MODEL_API_KEY || process.env.META_API_KEY;
+  if (metaKey) available.set("meta", [{ provider: "meta", model: getMetaModel(), key: metaKey, kind: "chat", url: "https://api.meta.ai/v1/chat/completions" }]);
+  return getReasoningProviderOrder(stage).flatMap(provider => available.get(provider) || []);
 }
 function requestBody(candidate, messages, parts, systemInstruction, generationConfig, mode, stream = false) {
   const maxTokens = Math.max(256, Number(generationConfig.maxOutputTokens || DEFAULT_OUTPUT_TOKENS));
@@ -167,7 +191,7 @@ async function postCandidate(candidate, { messages, parts, systemInstruction, ge
 export async function generateWithFallback({ stage, parts = [], systemInstruction, generationConfig = {}, timeout = 45000, deadlineAt, onFallback, fetchImpl = fetch, validateResponse } = {}) {
   if (Number.isFinite(deadlineAt) && deadlineAt <= Date.now()) throw Object.assign(new Error("The shared processing deadline has expired."), { kind: "processing_deadline", httpStatus: 503 });
   const messages = toMessages(parts, systemInstruction);
-  const providerCandidates = candidates();
+  const providerCandidates = candidates(stage);
   if (!providerCandidates.length) throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503, userMessage: "EllaBrief's AI service is not configured yet. Please try again later." });
   let lastError, fallbackTriggered = false;
   const outputTokens = Math.max(256, Number(generationConfig.maxOutputTokens || DEFAULT_OUTPUT_TOKENS));
@@ -224,7 +248,7 @@ export async function generateWithFallback({ stage, parts = [], systemInstructio
 
 export async function streamWithFallback({ stage, parts = [], systemInstruction, generationConfig = {}, timeout = 60000, deadlineAt, onToken, onFallback, fetchImpl = fetch } = {}) {
   const messages = toMessages(parts, systemInstruction);
-  const providerCandidates = candidates();
+  const providerCandidates = candidates(stage);
   if (!providerCandidates.length) throw Object.assign(new Error("No reasoning provider is configured."), { kind: "configuration", httpStatus: 503 });
   let lastError;
   for (let index = 0; index < providerCandidates.length; index++) {
