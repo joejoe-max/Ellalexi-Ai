@@ -48,7 +48,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
   }catch(err){
    if(err?.name==="AbortError"){
     setAskError("The request took too long and was stopped. Please try a shorter question or try again.");
-   }else if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit"].includes(err.code)){
+   }else if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"].includes(err.code)){
     setAskError(err.message||"Follow-up unavailable.");
    }
    setStreamingAnswer("");
