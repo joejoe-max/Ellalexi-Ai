@@ -76,8 +76,8 @@ export default function UploadPage(){
         await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
         if(!ld)throw new Error("Legal verification did not return a complete result.");
         setLegalReview({data:ld});
-      }catch(le){if(["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit"].includes(le.code)){setLegalReview(null);}else{setLegalReview({error:le.message||"Legal verification unavailable."});}}
-    }catch(e){if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit"].includes(e.code)){setError(e.message||"Network error. Please try again.");}}
+      }catch(le){if(["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"].includes(le.code)){setLegalReview(null);}else{setLegalReview({error:le.message||"Legal verification unavailable."});}}
+    }catch(e){if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"].includes(e.code)){setError(e.message||"Network error. Please try again.");}}
     finally{setLoading(false);}
   }
 
