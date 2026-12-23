@@ -3,6 +3,7 @@ const MAX_REQUESTS_PER_HOUR = 10;
 const MIN_REQUEST_GAP_MS = 5 * 1000;
 const MAX_ACTIVE_PER_IP = 2;
 const MAX_GLOBAL_ACTIVE = 3;
+const MAX_TRACKED_IPS = 10_000;
 
 // This is intentionally process-local for the current single-instance deployment.
 // If the host starts multiple instances, a shared atomic store will be required.
@@ -18,6 +19,17 @@ function clientKey(req) {
 function getRecord(ip, now) {
   let record = clients.get(ip);
   if (!record) {
+    if (clients.size >= MAX_TRACKED_IPS) {
+      let oldestIp = null;
+      let oldestTime = Infinity;
+      for (const [candidateIp, candidate] of clients) {
+        if (!candidate.active && candidate.touchedAt < oldestTime) {
+          oldestIp = candidateIp;
+          oldestTime = candidate.touchedAt;
+        }
+      }
+      if (oldestIp !== null) clients.delete(oldestIp);
+    }
     record = { actionTimes: [], verifyTimes: [], lastActionAt: 0, active: 0, touchedAt: now };
     clients.set(ip, record);
   }
