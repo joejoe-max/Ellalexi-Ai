@@ -49,7 +49,7 @@ export function createAbuseProtection() {
     sweep(now);
     const ip = clientKey(req);
     const record = getRecord(ip, now);
-    const isVerification = req.path === "/api/legal/verify";
+    const isVerification = String(req.originalUrl || req.url || "").split("?")[0] === "/api/legal/verify";
     const bucket = isVerification ? record.verifyTimes : record.actionTimes;
 
     if (record.active >= MAX_ACTIVE_PER_IP) {
