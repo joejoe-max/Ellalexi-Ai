@@ -5,6 +5,8 @@ import analyze from "./documents/analyze.js";
 import ask from "./documents/ask.js";
 import extract from "./documents/extract.js";
 import verify from "./legal/verify.js";
+import { loadNews, explainStory } from "./news.js";
+import assistant from "./assistant.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8080);
@@ -84,6 +86,15 @@ app.post("/api/documents/analyze", analyze);
 app.post("/api/documents/ask", ask);
 app.post("/api/documents/extract", extract);
 app.post("/api/legal/verify", verify);
+app.post("/api/assistant/ask", assistant);
+app.get("/api/news/feed", async (req, res) => {
+  try { res.status(200).json({ stories: await loadNews(String(req.query.category || "latest")) }); }
+  catch { res.status(503).json({ error: "The news feed is temporarily unavailable." }); }
+});
+app.post("/api/news/explain", async (req, res) => {
+  try { res.status(200).json({ explanation: await explainStory(req.body?.story) }); }
+  catch (error) { res.status(error.httpStatus || 503).json({ error: error.httpStatus === 400 ? error.message : "EllaBrief could not prepare this explanation right now." }); }
+});
 
 app.use((error, _req, res, _next) => {
   console.error("[api]", error?.message || error);
