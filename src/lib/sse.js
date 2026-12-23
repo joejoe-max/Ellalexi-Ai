@@ -1,8 +1,28 @@
+function notifyRequestLimit(code, retryAfterSeconds = 0) {
+ const applicationCodes = ["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy"];
+ if (!applicationCodes.includes(code) && code !== "rate_limit") return;
+ const type = code === "app_rate_limit" ? "usage"
+  : code === "app_concurrency_limit" ? "concurrency"
+  : code === "app_cooldown" ? "cooldown"
+  : code === "app_busy" ? "busy" : "service";
+ window.dispatchEvent(new CustomEvent("ellabrief:request-notice", {
+  detail: { type, retryAfterSeconds: Number(retryAfterSeconds) || 0 }
+ }));
+}
+
+function requestError(message, code, retryAfterSeconds = 0) {
+ const error = new Error(message || "The request could not be completed. Please try again.");
+ error.code = code || "request_error";
+ error.retryAfterSeconds = Number(retryAfterSeconds) || 0;
+ notifyRequestLimit(error.code, error.retryAfterSeconds);
+ return error;
+}
+
 export async function consumeSSE(response,{onEvent,signal}={}){
  const type=response.headers.get("content-type")||"";
  if(!type.toLowerCase().includes("text/event-stream")){
   let data={};try{data=await response.json()}catch{ /* The response body may be empty or non-JSON. */ }
-  throw new Error(data.error||"The service returned an unexpected response. Please try again.");
+  throw requestError(data.message||data.error||"The service returned an unexpected response. Please try again.",data.code,response.headers.get("retry-after")||data.retryAfterSeconds);
  }
  if(!response.body)throw new Error("Streaming is not supported by this browser.");
  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
@@ -12,7 +32,7 @@ export async function consumeSSE(response,{onEvent,signal}={}){
   if(!data.length)return;
   let payload;try{payload=JSON.parse(data.join("\n"))}catch{throw new Error("The service sent an invalid response.");}
   onEvent?.(event,payload);
-  if(event==="error")throw new Error(payload.message||"The request could not be completed.");
+  if(event==="error")throw requestError(payload.message,payload.code,payload.retryAfterSeconds);
  };
  try{
   while(true){
