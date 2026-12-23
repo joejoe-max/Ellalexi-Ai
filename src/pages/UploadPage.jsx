@@ -5,7 +5,7 @@ import {ArrowLeft,ArrowRight,CheckCircle2,FileText,FileUp,LoaderCircle,ShieldChe
 import {validateFiles,MAX_FILES,MAX_TOTAL_BYTES} from "../lib/uploadValidation.js";
 import {getWorkspaceSections} from "../lib/analysisWorkspace.js";
 import AnalysisTools from "../components/AnalysisTools.jsx";
-import {consumeSSE} from "../lib/sse.js";
+import {consumeSSE,requestFetch} from "../lib/sse.js";
 import {loadReviewSession,saveReviewSession,clearReviewSession} from "../lib/reviewSession.js";
 
 const size=n=>n<1048576?`${Math.max(1,Math.round(n/1024))} KB`:`${(n/1048576).toFixed(1)} MB`;
@@ -65,13 +65,13 @@ export default function UploadPage(){
     setLoading(true);setError("");setResult(null);setLegalReview(null);setLegalExpanded(false);
     const body=new FormData();files.forEach(f=>body.append("documents",f));
     try{
-      const response=await fetch(apiUrl("/api/documents/analyze"),{method:"POST",body});
+      const response=await requestFetch(apiUrl("/api/documents/analyze"),{method:"POST",body});
       let completed=null;
       await consumeSSE(response,{onEvent:(event,data)=>{if(event==="status")setError("");if(event==="complete")completed=data;}});
       if(!completed)throw new Error("The analysis did not return a complete result. Please try again.");
       setError("");setResult(completed);setLegalReview({loading:true});
       try{
-        const lr=await fetch(apiUrl("/api/legal/verify"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
+        const lr=await requestFetch(apiUrl("/api/legal/verify"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analysis:completed.analysis,jurisdiction:"Nigeria"})});
         let ld=null;
         await consumeSSE(lr,{onEvent:(event,data)=>{if(event==="complete")ld=data;if(event==="fallback")setLegalReview({loading:true,message:data.message});}});
         if(!ld)throw new Error("Legal verification did not return a complete result.");
