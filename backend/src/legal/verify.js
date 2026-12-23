@@ -306,7 +306,9 @@ export default async function handler(req, res) {
       notice: "Source-assisted legal information, not legal advice. Check the cited material and seek a qualified Nigerian legal practitioner for important decisions."
     });
   } catch (error) {
-    if (error.userMessage) sendSafeError(res, error);
+    if (["rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"].includes(error.kind)) {
+      sendSafeError(res, Object.assign(error, { userMessage: "We are experiencing a temporary processing delay. Please try again shortly." }));
+    } else if (error.userMessage) sendSafeError(res, error);
     else sendSafeError(res, Object.assign(new Error(), {
       userMessage: "Legal verification could not be completed. Please try again.",
       kind: "legal_review_error"

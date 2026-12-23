@@ -31,3 +31,18 @@ See [`.env.example`](./.env.example). Do not commit real API keys. Add the keys 
 - `/api/legal/verify`
 
 Analysis and follow-up endpoints stream server-sent events.
+
+## Abuse protection
+
+The backend applies process-local, in-memory limits before parsing API request bodies:
+
+- 10 user-initiated processing requests per IP in a rolling hour (analysis, follow-up and extraction share this allowance).
+- A 5-second minimum gap between those requests.
+- At most 2 active requests per IP and 3 active API operations globally.
+- Legal-source verification has its own 10-per-hour IP allowance because a normal document review triggers it automatically after analysis.
+
+Limits are returned as HTTP 429 with application-specific codes. The frontend translates these into friendly notices; provider throttling is handled separately and does not reveal provider names.
+
+This is designed for a single backend process. Counters reset on restart and are not shared between multiple instances. If the service is scaled horizontally, move the counters to a shared atomic store before enabling multiple instances.
+
+The server trusts one reverse-proxy hop by default for client IP detection. Set `TRUST_PROXY_HOPS` to the actual trusted proxy-hop count for the deployment. Only trust forwarded client-IP headers if the hosting ingress overwrites/appends them securely and clients cannot connect directly to the Node service; otherwise forwarded headers can be spoofed. Do not set this value based on guesswork.

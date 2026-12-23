@@ -3,7 +3,7 @@ import {useMemo,useState,useRef} from "react";
 import {Download,MessageCircle,Send,LoaderCircle,ClipboardCheck} from "lucide-react";
 import {buildBeforeYouSignChecklist} from "../lib/beforeYouSign.js";
 import {downloadAnalysisReport} from "../lib/pdfReport.js";
-import {consumeSSE} from "../lib/sse.js";
+import {consumeSSE,requestFetch} from "../lib/sse.js";
 import MarkdownMessage from "./MarkdownMessage.jsx";
 
 const ASK_TIMEOUT_MS = 90000;
@@ -32,8 +32,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
    body.append("legalReview",JSON.stringify(legalReview||null));
    // Re-upload originals only when exact wording or a source location is requested.
    if(questionNeedsSource(question.trim()))files.forEach(file=>body.append("documents",file));
-   const r=await fetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
-   if(!r.ok)throw new Error("Follow-up unavailable. Please try again.");
+   const r=await requestFetch(apiUrl("/api/documents/ask"),{method:"POST",body,signal:controller.signal});
    let receivedComplete=false;
    await consumeSSE(r,{
     signal:controller.signal,
@@ -49,7 +48,7 @@ export default function AnalysisTools({analysis,documents,legalReview,files=[]})
   }catch(err){
    if(err?.name==="AbortError"){
     setAskError("The request took too long and was stopped. Please try a shorter question or try again.");
-   }else{
+   }else if(!["app_rate_limit","app_concurrency_limit","app_cooldown","app_busy","rate_limit","timeout","network_error","empty_response","truncated_response","invalid_response","json_validation","unsupported_format","model_unavailable","provider_unavailable","provider_error","configuration"].includes(err.code)){
     setAskError(err.message||"Follow-up unavailable.");
    }
    setStreamingAnswer("");
