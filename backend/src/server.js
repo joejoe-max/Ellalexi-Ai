@@ -68,7 +68,6 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({ limit: "2mb" }));
 app.use(cors({
   origin(origin, callback) {
     // Native clients and health probes may omit Origin. Browser origins must
@@ -85,6 +84,7 @@ app.get("/health", (_req, res) => res.status(200).json({
 }));
 
 app.use("/api", createAbuseProtection());
+app.use(express.json({ limit: "2mb" }));
 
 app.post("/api/documents/analyze", analyze);
 app.post("/api/documents/ask", ask);
