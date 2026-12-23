@@ -269,3 +269,14 @@ h1 em, h2 em { color: var(--olive); font-family: "Newsreader", serif; font-weigh
 .meet-social-links a svg,.meet-social-pending svg{color:#b7bd83}
 .meet-social-pending{color:#77796f;font-size:10px}
 @media(max-width:600px){.meet-beyond{margin:48px 0 24px;padding:24px 0}.meet-beyond-inner{padding:24px 20px}.meet-beyond h3{font-size:32px}.meet-social-links{align-items:flex-start;gap:16px}.meet-social-links>span:first-child{flex-basis:100%;margin:0}.meet-social-links a,.meet-social-pending{font-size:10px}}
+
+/* Friendly request-limit and temporary availability notice */
+.request-notice-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(5,6,5,.72);backdrop-filter:blur(5px)}
+.request-notice{position:relative;width:min(100%,410px);padding:31px;border:1px solid rgba(213,216,166,.2);background:#20211d;box-shadow:0 24px 80px rgba(0,0,0,.42);text-align:left}
+.request-notice-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);background:transparent;color:#a9aa9e;cursor:pointer}
+.request-notice-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:21px;border:1px solid rgba(213,216,166,.25);border-radius:50%;color:var(--olive);background:rgba(213,216,166,.07)}
+.request-notice h2{margin:0 35px 10px 0;color:var(--paper);font-size:25px;font-weight:500;letter-spacing:-.7px}
+.request-notice p{margin:0;color:#aaa99f;font-size:13px;line-height:1.8}
+.request-notice-action{min-height:43px;margin-top:25px;padding:0 21px;border:0;background:var(--olive);color:#181914;font-size:12px;font-weight:700;cursor:pointer}
+.request-notice-action:hover{background:#e1e4bb}
+@media(max-width:480px){.request-notice{padding:27px 23px}.request-notice h2{font-size:23px}}
