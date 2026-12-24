@@ -1,57 +1,109 @@
-²×hº×.¶Ø^•«-ãM4¡þuÓÆòµë‹ËÈ™\]Y\Ý›ÙY\Ë\ØYYš[\ËÜ™Y[X[ËÜˆÝ\ˆØÝ[Y[ÛÛ[Ë‚˜\\ÙJ
-™\K™\Ë™^
-HOˆÂˆÛÛœÝÝ\Y]H]K››ÝÊ
-NÂˆÛÛœÝÜšYÚ[ˆH™\K™Ù]
-›ÜšYÚ[ˆŠH››Û™HŽÂˆÛÛœÝ›Ý]HH™\Kœ]ÂˆÛÛœÝ™\]Y\ÝYH˜[™ÛUURQ
+import express from "express";
+import { randomUUID } from "node:crypto";
+import cors from "cors";
+import analyze from "./documents/analyze.js";
+import ask from "./documents/ask.js";
+import extract from "./documents/extract.js";
+import verify from "./legal/verify.js";
+import research from "./legal/research.js";
+import { loadNews, explainStory } from "./news.js";
+import assistant from "./assistant.js";
 
-NÂˆ™\Kœ™\]Y\ÝYH™\]Y\ÝYÂ‚ˆÛÛœÛÛK›ÙÊÜ™\]Y\ÝHYIÜ™\]Y\ÝYH	Ü™\K›Y]ÙH	Ü›Ý]_HÜšYÚ[IÛÜšYÚ[ŸX
-NÂˆYˆ
-™\K›Y]ÙOOH”ÔÕˆ	‰ˆ›Ý]HOOH‹Ø\KÙØÝ[Y[ËØ[˜[^™HŠHÂˆÛÛœÛÛK›ÙÊ–Ý\ØY\™\]Y\Ý[Y]WH‹Âˆ™\]Y\ÝYˆÛÛ[[™Ýˆ™\K™Ù]
-˜ÛÛ[[[™ÝŠH[ˆ˜[œÙ™\‘[˜ÛÙ[™Îˆ™\K™Ù]
-˜[œÙ™\‹Y[˜ÛÙ[™ÈŠH[ˆÛÛ[\Nˆ™\K™Ù]
-˜ÛÛ[]\HŠH[ˆJNÂˆ™\K›ÛŠ˜X›ÜY‹
+const app = express();
+const port = Number(process.env.PORT || 8080);
+const configuredOrigins = (process.env.FRONTEND_ORIGIN || "")
+  .split(",").map(value => value.trim()).filter(Boolean);
+const allowedOrigins = new Set(configuredOrigins.length
+  ? configuredOrigins
+  : ["http://localhost:5173", "http://localhost:4173"]);
 
-HOˆÂˆÛÛœÛÛKØ\›Š–Ý\ØY\™\]Y\ÝXX›ÜYH‹Âˆ™\]Y\ÝYˆ™\]Y\ÝÛÛ\]Nˆ™\K˜ÛÛ\]Kˆ™XYX›PX›ÜYˆ™\K˜X›ÜYˆJNÂˆJNÂˆB‚ˆ™\Ë›ÛŠ™š[š\Ú‹
+app.disable("x-powered-by");
 
-HOˆÂˆÛÛœÛÛK›ÙÊˆÜ™\ÜÛœÙWHYIÜ™\]Y\ÝYH	Ü™\K›Y]ÙH	Ü›Ý]_HÝ]\ÏIÜ™\ËœÝ]\ÐÛÙ_H\˜][Û—Û\ÏIÑ]K››ÝÊ
-HHÝ\Y]Xˆ
-NÂˆJNÂ‚ˆ™\Ë›ÛŠ˜ÛÜÙH‹
+// Log request arrival and completion without recording query strings,
+// request bodies, uploaded files, credentials, or other document contents.
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  const origin = req.get("origin") || "none";
+  const route = req.path;
+  const requestId = randomUUID();
+  req.requestId = requestId;
 
-HOˆÂˆYˆ
-\™\ËÜš]X›Qš[š\ÚY
-HÂˆÛÛœÛÛKØ\›Š–Ü™\ÜÛœÙKXÛÜÙYX™Y›Ü™KYš[š\ÚH‹Âˆ™\]Y\ÝYˆY]Ùˆ™\K›Y]Ùˆ›Ý]Kˆ™\]Y\ÝÛÛ\]Nˆ™\K˜ÛÛ\]Kˆ™\]Y\ÝX›ÜYˆ™\K˜X›ÜYˆ\˜][Û“\Îˆ]K››ÝÊ
-HHÝ\Y]ˆJNÂˆBˆJNÂ‚ˆ™^
+  console.log(`[request] id=${requestId} ${req.method} ${route} origin=${origin}`);
+  if (req.method === "POST" && route === "/api/documents/analyze") {
+    console.log("[upload-request-meta]", {
+      requestId,
+      contentLength: req.get("content-length") || null,
+      transferEncoding: req.get("transfer-encoding") || null,
+      contentType: req.get("content-type") || null
+    });
+    req.on("aborted", () => {
+      console.warn("[upload-request-aborted]", {
+        requestId,
+        requestComplete: req.complete,
+        readableAborted: req.aborted
+      });
+    });
+  }
 
-NÂŸJNÂ‚˜\\ÙJ^™\ÜËšœÛÛŠÈ[Z]ˆŒ›XˆˆJJNÂ˜\\ÙJÛÜœÊÂˆÜšYÚ[ŠÜšYÚ[‹Ø[˜XÚÊHÂˆËÈ˜]]™HÛY[È[™X[›Ø™\ÈX^HÛZ]ÜšYÚ[‹ˆœ›ÝÜÙ\ˆÜšYÚ[œÈ]\ÝˆËÈ™H^XÚ]HÛÛ™šYÝ\™Y›Üˆ›ÙXÝ[Ûˆ\Þ[Y[Ë‚ˆYˆ
-[ÜšYÚ[ˆ[ÝÙYÜšYÚ[œËš\ÊÜšYÚ[ŠJH™]\›ˆØ[˜XÚÊ[YJNÂˆ™]\›ˆØ[˜XÚÊ[˜[ÙJNÂˆBŸJJNÂ‚˜\™Ù]
-‹ÚX[‹
-Ü™\K™\ÊHOˆ™\ËœÝ]\ÊŒ
-KšœÛÛŠÂˆÚÎˆYKˆÙ\šXÙNˆ™[XœšYY‹X\H‹ˆ[Y\Ý[\ˆ™]È]J
-KÒTÓÔÝš[™Ê
-BŸJJNÂ‚˜\œÜÝ
-‹Ø\KÙØÝ[Y[ËØ[˜[^™H‹[˜[^™JNÂ˜\œÜÝ
-‹Ø\KÙØÝ[Y[ËØ\ÚÈ‹\ÚÊNÂ˜\œÜÝ
-‹Ø\KÙØÝ[Y[ËÙ^˜XÝ‹^˜XÝ
-NÂ˜\œÜÝ
-‹Ø\KÛYØ[Ý™\šYžH‹™\šYžJNÂ˜\œÜÝ
-‹Ø\KÛYØ[Ü™\ÙX\˜Ú‹™\ÙX\˜Ú
-NÂ˜\œÜÝ
-‹Ø\KØ\ÜÚ\Ý[Ø\ÚÈ‹\ÜÚ\Ý[
-NÂ˜\™Ù]
-‹Ø\KÛ™]ÜËÙ™YY‹\Þ[˜È
-™\K™\ÊHOˆÂˆžHÈ™\ËœÝ]\ÊŒ
-KšœÛÛŠÈÝÜšY\Îˆ]ØZ]ØY™]ÜÊÝš[™Ê™\Kœ]Y\žK˜Ø]YÛÜžH›]\ÝŠJHJNÈBˆØ]ÚÈ™\ËœÝ]\ÊLÊKšœÛÛŠÈ\œ›ÜŽˆ•H™]ÜÈ™YY\È[\Ü˜\š[H[˜]˜Z[X›KˆˆJNÈBŸJNÂ˜\œÜÝ
-‹Ø\KÛ™]ÜËÙ^Z[ˆ‹\Þ[˜È
-™\K™\ÊHOˆÂˆžHÈ™\ËœÝ]\ÊŒ
-KšœÛÛŠÈ^[˜][ÛŽˆ]ØZ]^Z[”ÝÜžJ™\K˜›ÙOËœÝÜžJHJNÈBˆØ]Ú
-\œ›ÜŠHÈ™\ËœÝ]\Ê\œ›Ü‹šÝ]\ÈLÊKšœÛÛŠÈ\œ›ÜŽˆ\œ›Ü‹šÝ]\ÈOOHÈ\œ›Ü‹›Y\ÜØYÙHˆ‘[PœšYYˆÛÝ[›Ý™\\™H\È^[˜][ÛˆšYÚ›ÝËˆˆJNÈBŸJNÂ‚˜\\ÙJ
-\œ›Ü‹Ü™\K™\ËÛ™^
-HOˆÂˆÛÛœÛÛK™\œ›ÜŠ–Ø\WH‹\œ›ÜË›Y\ÜØYÙH\œ›ÜŠNÂˆYˆ
-™\ËšXY\œÔÙ[
-H™]\›ˆ™\Ë™[™
+  res.on("finish", () => {
+    console.log(
+      `[response] id=${requestId} ${req.method} ${route} status=${res.statusCode} duration_ms=${Date.now() - startedAt}`
+    );
+  });
 
-NÂˆ™\ËœÝ]\ÊL
-KšœÛÛŠÈ\œ›ÜŽˆ•H™\]Y\ÝÛÝ[›Ý™HÛÛ\]YˆX\ÙHžHYØZ[‹ˆˆJNÂŸJNÂ‚˜\›\Ý[ŠÜŒŒŒŒ‹
+  res.on("close", () => {
+    if (!res.writableFinished) {
+      console.warn("[response-closed-before-finish]", {
+        requestId,
+        method: req.method,
+        route,
+        requestComplete: req.complete,
+        requestAborted: req.aborted,
+        durationMs: Date.now() - startedAt
+      });
+    }
+  });
 
-HOˆÂˆÛÛœÛÛK›ÙÊ[PœšYYˆTH\Ý[š[™ÈÛˆÜ	ÜÜX
-NÂŸJNÂ
+  next();
+});
+
+app.use(express.json({ limit: "2mb" }));
+app.use(cors({
+  origin(origin, callback) {
+    // Native clients and health probes may omit Origin. Browser origins must
+    // be explicitly configured for production deployments.
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(null, false);
+  }
+}));
+
+app.get("/health", (_req, res) => res.status(200).json({
+  ok: true,
+  service: "ellabrief-api",
+  timestamp: new Date().toISOString()
+}));
+
+app.post("/api/documents/analyze", analyze);
+app.post("/api/documents/ask", ask);
+app.post("/api/documents/extract", extract);
+app.post("/api/legal/verify", verify);
+app.post("/api/legal/research", research);
+app.post("/api/assistant/ask", assistant);
+app.get("/api/news/feed", async (req, res) => {
+  try { res.status(200).json({ stories: await loadNews(String(req.query.category || "latest")) }); }
+  catch { res.status(503).json({ error: "The news feed is temporarily unavailable." }); }
+});
+app.post("/api/news/explain", async (req, res) => {
+  try { res.status(200).json({ explanation: await explainStory(req.body?.story) }); }
+  catch (error) { res.status(error.httpStatus || 503).json({ error: error.httpStatus === 400 ? error.message : "EllaBrief could not prepare this explanation right now." }); }
+});
+
+app.use((error, _req, res, _next) => {
+  console.error("[api]", error?.message || error);
+  if (res.headersSent) return res.end();
+  res.status(500).json({ error: "The request could not be completed. Please try again." });
+});
+
+app.listen(port, "0.0.0.0", () => {
+  console.log(`EllaBrief API listening on port ${port}`);
+});
