@@ -1,0 +1,58 @@
+exit 0
+[stdout cut: the last 4000 of 15340 bytes]
+d var(--app-line);background:#171716}
+.app-mobile-nav a{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9c9890;text-decoration:none;font-size:9px;font-weight:650}
+.app-mobile-nav a.active{color:#f0a16d}.app-mobile-nav a.active svg{stroke-width:2.4}
+.app-main :is(.page-heading,.feature-page-heading){padding:18px;margin-bottom:18px}
+.app-main :is(.page-heading h1,.feature-page-heading h1){font-size:27px}
+.app-main :is(.rights-grid,.news-grid,.weekly-report-grid){grid-template-columns:1fr}
+.app-main :is(.research-form,.research-result,.assistant-answer){padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.app-tool-card,.app-side-nav a,.app-quick-card{transition:none}}
+/* Final mobile readability pass */
+.app-tool-label{font-size:11px}
+.app-tool-card h3{font-size:15px}
+.app-tool-card p,.app-feature-content p{font-size:12px;line-height:1.6}
+.app-quick-card{font-size:12px}
+@media(max-width:680px){
+ .app-tool-card h3{font-size:14px}
+ .app-tool-card p,.app-feature-content p{font-size:11px;line-height:1.55}
+ .app-tool-label{font-size:10px}
+ .app-quick-card{font-size:11px}
+}
+/* Feature-page headers become compact in-app panels, not editorial hero blocks */
+.app-main :is(.upload-heading,.assistant-heading,.news-heading,.settings-heading){margin:14px 0 18px;padding:19px 20px;border:1px solid var(--app-line);border-radius:15px;background:#191918;text-align:left}
+.app-main :is(.upload-heading h1,.assistant-heading h1,.news-heading h1,.settings-heading h1){margin:8px 0 7px;font-size:clamp(23px,2.6vw,29px);line-height:1.18;letter-spacing:-.8px;text-align:left}
+.app-main :is(.upload-heading h1 em,.assistant-heading h1 em,.news-heading h1 em,.settings-heading h1 em){font-style:normal;color:#d99a6d}
+.app-main :is(.upload-heading p,.assistant-heading p,.news-heading p,.settings-heading p){max-width:70ch;margin:0;color:var(--app-muted);font-size:12px;line-height:1.65;text-align:left}
+.app-main .upload-panel{padding:17px}
+.app-main .drop-zone{min-height:190px;border:1px dashed #69503c;border-radius:13px;background:#1b1a18}
+.app-main .drop-zone h2{font-size:15px}
+.app-main .drop-zone p{font-size:12px}
+.app-main .drop-zone small{font-size:10px}
+.app-main .upload-section-label,.app-main .file-details small{font-size:10px}
+.app-main .analysis-workspace-head,.app-main .analysis-summary,.app-main .analysis-card,.app-main .analysis-tool-panel,.app-main .legal-review-panel{border-radius:13px}
+.app-main .analysis-summary,.app-main .analysis-notice,.app-main .legal-review-panel{padding:16px}
+.app-main .analysis-card{padding:15px}
+.app-main .settings-panel{padding:18px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel)}
+.app-main .news-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}
+.app-main .news-categories button{flex:0 0 auto;padding:9px 12px;border:1px solid var(--app-line);border-radius:20px;background:#1a1a18;color:#bdb8b0;font-size:11px}
+.app-main .news-categories button[aria-pressed="true"]{border-color:#76513a;background:#2a211b;color:#f1a16c}
+.app-main .news-card{overflow:hidden;padding:0}
+.app-main .news-card-content{padding:15px}
+@media(max-width:680px){
+ .app-main :is(.upload-heading,.assistant-heading,.news-heading,.settings-heading){margin:10px 0 14px;padding:16px}
+ .app-main :is(.upload-heading h1,.assistant-heading h1,.news-heading h1,.settings-heading h1){font-size:24px}
+ .app-main .upload-panel{padding:12px}
+ .app-main .drop-zone{min-height:175px}
+ .app-main .analysis-summary,.app-main .analysis-notice,.app-main .legal-review-panel{padding:13px}
+}
+/* Keep all surfaces solid; compact topic collections for phone screens */
+.tea-preview-image{background:#241d17}
+.tea-preview-image:after{display:none}
+@media(max-width:680px){
+ .app-main .rights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-main .rights-card{padding:13px;min-height:145px}
+ .app-main .rights-card h2{font-size:13px}
+ .app-main .rights-card p{font-size:10px}
+}
