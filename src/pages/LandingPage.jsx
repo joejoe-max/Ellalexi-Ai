@@ -1,3 +1,4 @@
+exit 0
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowRight, FileSearch, Newspaper, Scale, ShieldCheck } from "lucide-react";
 
@@ -30,14 +31,14 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-promise">
-        <span>MORE THAN A DOCUMENT EXPLAINER</span>
-        <p>One place to understand your documents, explore legal processes, learn your rights and keep up with the stories shaping everyday life.</p>
+        <span>LEGAL CLARITY FOR EVERYDAY LIFE</span>
+        <p>Explore your rights, understand legal processes, ask questions and keep up with the stories shaping everyday life.</p>
       </section>
 
       <section className="landing-features" aria-label="What you can do with EllaBrief">
-        {features.map(({ icon: Icon, title, detail }) => (
+        {features.map(({ icon: _Icon, title, detail }) => (
           <div key={title}>
-            <Icon aria-hidden="true" />
+            <_Icon aria-hidden="true" />
             <b>{title}</b>
             <span>{detail}</span>
           </div>
