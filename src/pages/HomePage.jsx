@@ -1,24 +1,30 @@
-²×hº×.¶Ø^•«-ãM4¡þ¶ç¦òµëT™]šY]Ê
-HÂˆÛÛœÝÜÝÜžKÙ]ÝÜžWO]\ÙTÝ]J[
-NÂˆ\ÙQY™™XÝ
-
-
-OOžÛ]XÝ]™O]YNÙ™]Ú
-\U\›
-‹Ø\KÛ™]ÜËÙ™YYØØ]YÛÜžO[]\ÝŠJK[ŠOœ‹›ÚÏÜ‹šœÛÛŠ
-N”›ÛZ\ÙKœ™Z™XÝ
-
-JK[Š]OOžØÛÛœÝ][\ÏP\œ˜^Kš\Ð\œ˜^J]KœÝÜšY\ÊOÙ]KœÝÜšY\Î–×NØÛÛœÝ™X]\™YZ][\Ë™š[™
-][OO\[Ùˆ][Kš[XYÙU\›OOHœÝš[™È‰‰‹×šÎ—×ËÚK\Ý
-][Kš[XYÙU\›
-J_][\ÖÌ_[ÚYŠXÝ]™J\Ù]ÝÜžJ™X]\™Y
-NßJK˜Ø]Ú
-
-
-OOžßJNÜ™]\›Š
-OOžØXÝ]™OY˜[Ù_NßK×JNÂˆÛÛœÝ[XYÙO]\[ÙˆÝÜžOËš[XYÙU\›OOHœÝš[™È‰‰‹×šÎ—×ËÚK\Ý
-ÝÜžKš[XYÙU\›
-OÜÝÜžKš[XYÙU\››[Âˆ™]\›ˆÙXÝ[ÛˆÛ\ÜÓ˜[YOH™Z[K]XK\™]šY]È]ˆÛ\ÜÓ˜[YO^ØXK\™]šY]ËZ[XYÙH	Ú[XYÙOÈš\ËZ[XYÙHŽˆˆŸXOžÚ[XYÙI‰[YÈÜ˜Ï^Ú[XYÙ_H[HˆˆØY[™ÏH›^žH‹ÏŸOÜ[‘RSHPH0­ÈHUTÕÒTÕÜÜ[Ù]]ˆÛ\ÜÓ˜[YOHXK\™]šY]ËXÛÜHÜ[ˆÛ\ÜÓ˜[YOH˜\[Ý™\›[™H–SÕTˆRSH‘PQÜÜ[‘ÛÛÙ[Ü›š[™ÙÙÈOœ‹Ï[O“[[YHÚ\Ý[ÝKÙ[OÚžÜÝÜžOËšXY[™_“šYÙ\šX[ˆÝÜšY\Ë\ÙY[ÛÛ^[™H[™ÜÈÛÜ^Z[™È][[ÛˆÈ8 %Ú]HÜšYÚ[˜[ÛÝ\˜Ù\ÈÛÜÙHžKˆŸOÜžÜÝÜžOËœX›\Ú\‰‰ÛX[Û\ÜÓ˜[YOHXK\™]šY]Ë\X›\Ú\ˆžÜÝÜžKœX›\Ú\ŸOÜÛX[ŸO[šÈÏH‹Û™]ÜÈˆÛ\ÜÓ˜[YOH˜\\š[X\žK[[šÈ”™XYZ[HXH\œ›ÝÔšYÚÚ^™O^ÌMŸKÏÓ[šÏÙ]ÜÙXÝ[ÛŽÂŸB™^ÜY˜][[˜Ý[ÛˆÛYTYÙJ
-HÂˆ™]\›ˆ]ˆÛ\ÜÓ˜[YOH˜\ZÛYH‚ˆÙXÝ[ÛˆÛ\ÜÓ˜[YOH˜\]Ù[ÛÛYH]Ü[ˆÛ\ÜÓ˜[YOH˜\[Ý™\›[™H–SÕTˆQÐSS‘“Ô“PUSÓˆÓÓTS’SÓÜÜ[O‘ÛÛÙÈ]™H[ÝOœ‹Ï[Oš\™KÙ[OÚO•Ú]ÛÝ[[ÝHZÙHÈ[™\œÝ[™Ù^OÏÜÙ]]ˆÛ\ÜÓ˜[YOHÙ[ÛÛYK[X\šÈˆ\šXKZY[HYHÜ[™KÜÜ[ÛX[ÓT’UOœ‹Ï‘Q“Ô‘Oœ‹Ï‘PÒTÒSÓ”ÏÜÛX[Ù]ÜÙXÝ[Û‚ˆÙXÝ[ÛˆÛ\ÜÓ˜[YOH˜\]ÛÛË\ÙXÝ[Ûˆ]ˆÛ\ÜÓ˜[YOH˜\\ÙXÝ[Û‹ZXY[™È]Ü[ˆÛ\ÜÓ˜[YOH˜\[Ý™\›[™H‘VÔ‘HSP”’QQÜÜ[ÚÛÜÙHÚ\™Oœ‹ÏÈ[O˜™YÚ[‹Ù[OÚÙ]‘Y™™\™[ÛÛÈ›ÜˆY™™\™[]Y\Ý[ÛœËˆÝ\Ú]HÛ™H]™Y[ÈšYÚÜÙ]‚ˆ]ˆÛ\ÜÓ˜[YOH˜\]ÛÛËYÜšYžÝÛÛË›X\
-
-ÝËXÛÛŽ—ÒXÛÛ‹X™[]KÛÜKYßJOO[šÈÏ^ÝßHÛ\ÜÓ˜[YOH˜\]ÛÛXØ\™ˆÙ^O^ÝßO]ˆÛ\ÜÓ˜[YOH˜\]ÛÛ]ÜÜ[žÛX™[OÜÜ[ÒXÛÛˆÚ^™O^ÌŒ_KÏÙ]]ˆÛ\ÜÓ˜[YOH˜\]ÛÛXÛÜHÏžÝ]_OÚÏžØÛÜ_OÜÙ]]ˆÛ\ÜÓ˜[YOH˜\]ÛÛX›ÝÛHÜ[žÝYßOÜÜ[Ü[ˆÛ\ÜÓ˜[YOH˜\]ÛÛX\œ›ÝÈ\œ›ÝÕ\šYÚÚ^™O^ÌMßKÏÜÜ[Ù]Ó[šÏŠ_OÙ]‚ˆÜÙXÝ[Û‚ˆZ[UXT™]šY]ËÏ‚ˆÙXÝ[ÛˆÛ\ÜÓ˜[YOHÙYZÛK\™]šY]È]›ÛÚÓÜ[ˆÚ^™O^ÌN_KÏÜ[ˆÛ\ÜÓ˜[YOH˜\[Ý™\›[™HHÑQRÈSˆUÏÜÜ[Ù]Ø]Ú\ÛˆHšYÙÙ\ˆXÝ\™KÚ“Ý\ˆÙYZÛHYØ[™\Üœš[™ÜÈÙÙ]\ˆ[\Ü[YØ[]™[ÜY[È[™^Z[œÈÚH^HX]\‹Ü[šÈÏH‹ÝÙYZÛK\™\Ü‘^Ü™HHÙYZÛH™\Ü\œ›ÝÕ\šYÚÚ^™O^ÌM_KÏÓ[šÏÜÙXÝ[Û‚ˆÙXÝ[ÛˆÛ\ÜÓ˜[YOH˜\Y[Y\™Ù[˜ÞK\Ýš\]›[YHÚ^™O^ÌŒKÏ]“™YY\™Ù[ÝZY[˜ÙOÏØÜ[‘[Y\™Ù[˜ÞH[ÙHÙY\È\ÜÙ[X[š\œÝÝ\È]˜Z[X›HÙ™›[™KÜÜ[Ù]Ù][šÈÏH‹Ù[Y\™Ù[˜ÞH“Ü[ˆ[Y\™Ù[˜ÞH[ÙH\œ›ÝÕ\šYÚÚ^™O^ÌMŸKÏÓ[šÏÜÙXÝ[Û‚ˆÙ]ŽÂŸB
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { apiUrl } from "../lib/api";
+import { ArrowRight, ArrowUpRight, BookOpen, CloudOff, FileSearch, Flame, Gavel, Newspaper, Search, ShieldCheck, Sparkles } from "lucide-react";
+const tools = [
+ {to:"/upload",icon:FileSearch,label:"DOCUMENT EXPLAINER",title:"Understand before you agree.",copy:"Break down agreements, spot obligations and review clauses that deserve a closer look.",tag:"DOCUMENT INTELLIGENCE"},
+ {to:"/legal-research",icon:Search,label:"LEGAL RESEARCH",title:"Find the law behind the question.",copy:"Explore Nigerian legal authorities and source-backed explanations in plain language.",tag:"RESEARCH & AUTHORITIES"},
+ {to:"/court-procedures",icon:Gavel,label:"COURT PROCEDURES",title:"Know what happens next.",copy:"Understand common court processes, what to prepare and what to expect.",tag:"COURT NAVIGATOR"},
+ {to:"/rights",icon:ShieldCheck,label:"KNOW YOUR RIGHTS",title:"Know where you stand.",copy:"Explore everyday rights around police encounters, housing, work and consumer issues.",tag:"YOUR RIGHTS"},
+ {to:"/ask-ella",icon:Sparkles,label:"ASK ELLA",title:"Talk through a legal question.",copy:"Ask everyday Nigerian legal questions and get a clear explanation.",tag:"YOUR LEGAL COMPANION"},
+ {to:"/emergency",icon:Flame,label:"EMERGENCY MODE",title:"Find a safer next step.",copy:"Open essential guidance for urgent situations, even when offline.",tag:"QUICK HELP"},
+ {to:"/offline",icon:CloudOff,label:"OFFLINE MODE",title:"Keep clarity within reach.",copy:"See what remains available on this device when your connection drops.",tag:"ON-DEVICE ACCESS"}
+];
+function DailyTeaPreview() {
+ const [story,setStory]=useState(null);
+ useEffect(()=>{let active=true;fetch(apiUrl("/api/news/feed?category=latest")).then(r=>r.ok?r.json():Promise.reject()).then(data=>{const items=Array.isArray(data.stories)?data.stories:[];const featured=items.find(item=>typeof item.imageUrl==="string"&&/^https:\/\//i.test(item.imageUrl))||items[0]||null;if(active)setStory(featured);}).catch(()=>{});return()=>{active=false};},[]);
+ const image=typeof story?.imageUrl==="string"&&/^https:\/\//i.test(story.imageUrl)?story.imageUrl:null;
+ return <section className="daily-tea-preview"><div className={`tea-preview-image ${image?"has-image":""}`}>{image&&<img src={image} alt="" loading="lazy"/>}<span>DAILY TEA Â· THE LATEST GIST</span></div><div className="tea-preview-copy"><span className="app-overline">YOUR DAILY READ</span><h2>Good morninggg!<br/><em>Lemme gist you.</em></h2><p>{story?.headline||"Nigerian stories, useful context and the things worth paying attention to â€” with the original sources close by."}</p>{story?.publisher&&<small className="tea-preview-publisher">{story.publisher}</small>}<Link to="/news" className="app-primary-link">Read Daily Tea <ArrowRight size={16}/></Link></div></section>;
+}
+export default function HomePage() {
+ return <div className="app-home">
+  <section className="app-welcome"><div><span className="app-overline">YOUR LEGAL INFORMATION COMPANION</span><h1>Good to have you<br/><em>here.</em></h1><p>What would you like to understand today?</p></div><div className="welcome-mark" aria-hidden="true"><span>e.</span><small>CLARITY<br/>BEFORE<br/>DECISIONS</small></div></section>
+  <section className="app-tools-section"><div className="app-section-heading"><div><span className="app-overline">EXPLORE ELLABRIEF</span><h2>Choose where<br/>to <em>begin.</em></h2></div><p>Different tools for different questions. Start with the one that feels right.</p></div>
+   <div className="app-tools-grid">{tools.map(({to,icon:_Icon,label,title,copy,tag})=><Link to={to} className="app-tool-card" key={to}><div className="app-tool-top"><span>{label}</span><_Icon size={21}/></div><div className="app-tool-copy"><h3>{title}</h3><p>{copy}</p></div><div className="app-tool-bottom"><span>{tag}</span><span className="app-tool-arrow"><ArrowUpRight size={17}/></span></div></Link>)}</div>
+  </section>
+  <DailyTeaPreview/>
+  <section className="weekly-preview"><div><BookOpen size={19}/><span className="app-overline">A WEEK IN LAW</span></div><h2>Catch up on the bigger picture.</h2><p>Our Weekly Legal Report brings together important legal developments and explains why they matter.</p><Link to="/weekly-report">Explore the weekly report <ArrowUpRight size={15}/></Link></section>
+  <section className="app-emergency-strip"><div><Flame size={20}/><div><b>Need urgent guidance?</b><span>Emergency Mode keeps essential first steps available offline.</span></div></div><Link to="/emergency">Open Emergency Mode <ArrowUpRight size={16}/></Link></section>
+ </div>;
+}
