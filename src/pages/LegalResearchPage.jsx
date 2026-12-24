@@ -1,13 +1,24 @@
-²×hº×.¶Ø^•«-ãM4¡ş7ÛÆòµëY\İ[Û—O]\ÙTİ]JˆŠNÈÛÛœİØ[œİÙ\‹Ù][œİÙ\—O]\ÙTİ]JˆŠNÈÛÛœİÛØY[™ËÙ]ØY[™×O]\ÙTİ]J˜[ÙJNÈÛÛœİÙ\œ›Ü‹Ù]\œ›Ü—O]\ÙTİ]JˆŠNÈÛÛœİÜÛİ\˜Ù\ËÙ]Ûİ\˜Ù\×O]\ÙTİ]J×JNÈÛÛœİİØ\›š[™ÜËÙ]Ø\›š[™Ü×O]\ÙTİ]J×JNÂˆ\Ş[˜È[˜İ[ÛˆİX›Z]
-]™[
-HÂˆ]™[œ™]™[Y˜][
-
-NÈÛÛœİ›Û\\]Y\İ[Û‹š[J
-NÈYŠ\›Û\ØY[™Ê\™]\›ÂˆÙ]ØY[™ÊYJNÜÙ]\œ›ÜŠˆŠNÜÙ][œİÙ\ŠˆŠNÜÙ]Ûİ\˜Ù\Ê×JNÜÙ]Ø\›š[™ÜÊ×JNÂˆHÂˆÛÛœİ™\ÜÛœÙOX]ØZ]™]Ú
-\U\›
-‹Ø\KÛYØ[Ü™\ÙX\˜ÚŠKÛY]Ùˆ”ÔÕ‹XY\œÎÈÛÛ[U\Hˆ˜\XØ][Û‹ÚœÛÛˆŸK›ÙN’”ÓÓ‹œİš[™ÚYJÜ]Y\İ[Ûœ›Û\J_JNÂˆÛÛœİ]OX]ØZ]™\ÜÛœÙKšœÛÛŠ
-NÈYŠ\™\ÜÛœÙK›ÚÊ]›İÈ™]È\œ›ÜŠ]K™\œ›ÜŸ]K›Y\ÜØYÙ_”™\ÙX\˜Ú\È[\Ü˜\š[H[˜]˜Z[X›KˆŠNÂˆÙ][œİÙ\Š]K˜[œİÙ\Ÿ“›È™\ÙX\˜Ú™\ÜÛœÙHØ\È™]\›™YˆX\ÙHHYØZ[‹ˆŠNÜÙ]Ûİ\˜Ù\Ê\œ˜^Kš\Ğ\œ˜^J]KœÛİ\˜Ù\ÊOÙ]KœÛİ\˜Ù\Î–×JNÜÙ]Ø\›š[™ÜÊ\œ˜^Kš\Ğ\œ˜^J]KØ\›š[™ÜÊOÙ]KØ\›š[™ÜÎ–×JNÂˆHØ]Ú
-JHÜÙ]\œ›ÜŠK›Y\ÜØYÙ_”™\ÙX\˜Ú\È[\Ü˜\š[H[˜]˜Z[X›KˆŠNßHš[˜[HÜÙ]ØY[™Ê˜[ÙJNßBˆBˆ™]\›ˆÙXİ[ÛˆÛ\ÜÓ˜[YOH™™X]\™K\YÙHYØ[\™\ÙX\˜Ú\YÙH‚ˆ[šÈÛ\ÜÓ˜[YOHœYÙKX˜XÚË[[šÈˆÏH‹Ø\\œ›İÓYÚ^™O^ÌM_KÏˆ˜XÚÈÈ[PœšYYÓ[šÏ‚ˆ]ˆÛ\ÜÓ˜[YOH™™X]\™K\YÙKZXY[™ÈÜ[ˆÛ\ÜÓ˜[YOH˜\[İ™\›[™HØØ[HÚ^™O^ÌMKÏˆQĞS‘TÑPTÒÜÜ[O‘š[™H]Ïœ‹Ï[O˜™Z[™H]Y\İ[Û‹Ù[OÚO‘^Ü™HšYÙ\šX[ˆYØ[š[˜Ú\\Ëİ]]\È[™]]Üš]Y\ÈÚ]HÛX\ˆ^[˜][ÛˆÙˆİÈ^HX^H™[]HÈ[İ\ˆ]Y\İ[Û‹ÜÙ]‚ˆ›Ü›HÛ\ÜÓ˜[YOHœ™\ÙX\˜ÚY›Ü›HˆÛ”İX›Z]^ÜİX›Z]OX™[[›ÜHœ™\ÙX\˜Ú\]Y\İ[Ûˆ•Ú]\™H[İH™\ÙX\˜Ú[™ÏÏÛX™[^\™XHYHœ™\ÙX\˜Ú\]Y\İ[Ûˆˆ›İÜÏHˆ˜[YO^Ü]Y\İ[ÛŸHÛÚ[™ÙO^ÙOOœÙ]]Y\İ[ÛŠK\™Ù]˜[YJ_HXÙZÛ\H™K™ËˆÚ]Ù\ÈšYÙ\šX[ˆ]ÈØ^HX›İ]H[™Ü™[™[™ÈH[˜[˜ŞOÈ‹Ï]ˆÛ\ÜÓ˜[YOHœ™\ÙX\˜ÚY›Ü›KX›İÛHÜ[›ÛÚÓÜ[ˆÚ^™O^ÌMKÏˆ\ÚÈ›Üˆ]]Üš]Y\È[™Ûİ\˜ÙH[šÜÈÚ\™H]˜Z[X›KÜÜ[]Ûˆ\ØX›Y^È\]Y\İ[Û‹š[J
-_ØY[™ßOÛØY[™ÏÈ”™\ÙX\˜Ú[™ø )ˆ”™\ÙX\˜Ú\È]Y\İ[ÛˆÙX\˜ÚÚ^™O^ÌMŸKÏÏŸOØ]ÛÙ]Ù›Ü›O‚ˆÙ\œ›Ü‰‰Û\ÜÓ˜[YOHœ™\ÙX\˜ÚY\œ›Üˆˆ›ÛOH˜[\Ù\œ›ÜŸOÜŸBˆØ[œİÙ\‰‰\XÛHÛ\ÜÓ˜[YOHœ™\ÙX\˜Ú\™\İ[Ü[ˆÛ\ÜÓ˜[YOH˜\[İ™\›[™H‘Sx &TÈ‘TÑPTÒ“ÕTÏÜÜ[]ˆÛ\ÜÓ˜[YOH›X\šÙİÛ‹[Y\ÜØYÙHØ[œİÙ\ŸOÙ]ÜÛİ\˜Ù\Ë›[™İŒ	‰]ˆÛ\ÜÓ˜[YOHœ™\ÙX\˜Ú\Ûİ\˜Ù\ÈÏ”Ûİ\˜Ù\È™]šY]ÙYÚÏÜÛİ\˜Ù\Ë›X\
-Ûİ\˜ÙOOHÙ^O^ÜÛİ\˜ÙKšYH™Y^ÜÛİ\˜ÙK\›H\™Ù]H—Ø›[šÈˆ™[H››Ü™Y™\œ™\ˆ–ŞÜÛİ\˜ÙKšYWHÜÛİ\˜ÙK]_OØÜ[ÜÛİ\˜ÙKœX›\Ú\ŸH0­ÈÜÛİ\˜ÙK˜]]Üš]_OÜÜ[ØOŠ_OÙ]Ÿ^İØ\›š[™ÜË›X\
-ÏOÛ\ÜÓ˜[YOHœ™\ÙX\˜ÚXØ]™X]ˆÙ^O^İßOİßOÜŠ_OÛ\ÜÓ˜[YOHœ™\ÙX\˜ÚXØ]™X]ÚXÚÈÜšYÚ[˜[YÚ\Û][ÛˆÜˆYÛY[È™Y›Ü™H™[Z[™ÈÛˆ[Kˆ\È\ÈÙ[™\˜[YØ[[™›Ü›X][Û‹›İHYØ[Ü[š[Û‹ÜØ\XÛOŸBˆ]ˆÛ\ÜÓ˜[YOHœ™\ÙX\˜Ú[›İH”™\ÙX\˜Ú™\ÜÛœÙ\ÈÚİ[Y[YHZ\ˆÛİ\˜Ù\ËˆYˆHÛİ\˜ÙHÜˆ]]Üš]HØ[››İ™H™\šYšYY[PœšYYˆÚİ[Ø^HÛÈ˜]\ˆ[ˆ[™[HÚ]][Û‹ÜÙ]‚ˆÜÙXİ[ÛÂŸB
+import { Link } from "react-router-dom";
+import { ArrowLeft, Search, Scale, BookOpen } from "lucide-react";
+import { useState } from "react";
+import { apiUrl } from "../lib/api";
+export default function LegalResearchPage() {
+ const [question,setQuestion]=useState(""); const [answer,setAnswer]=useState(""); const [loading,setLoading]=useState(false); const [error,setError]=useState(""); const [sources,setSources]=useState([]); const [warnings,setWarnings]=useState([]);
+ async function submit(event) {
+  event.preventDefault(); const prompt=question.trim(); if(!prompt||loading)return;
+  setLoading(true);setError("");setAnswer("");setSources([]);setWarnings([]);
+  try {
+   const response=await fetch(apiUrl("/api/legal/research"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:prompt})});
+   const data=await response.json(); if(!response.ok)throw new Error(data.error||data.message||"Research is temporarily unavailable.");
+   setAnswer(data.answer||"No research response was returned. Please try again.");setSources(Array.isArray(data.sources)?data.sources:[]);setWarnings(Array.isArray(data.warnings)?data.warnings:[]);
+  } catch(e) {setError(e.message||"Research is temporarily unavailable.");} finally {setLoading(false);}
+ }
+ return <section className="feature-page legal-research-page">
+  <Link className="page-back-link" to="/app"><ArrowLeft size={15}/> Back to EllaBrief</Link>
+  <div className="feature-page-heading"><span className="app-overline"><Scale size={14}/> LEGAL RESEARCH</span><h1>Find the law<br/><em>behind the question.</em></h1><p>Explore Nigerian legal principles, statutes and authorities with a clear explanation of how they may relate to your question.</p></div>
+  <form className="research-form" onSubmit={submit}><label htmlFor="research-question">What are you researching?</label><textarea id="research-question" rows="4" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="e.g. What does Nigerian law say about a landlord ending a tenancy?"/><div className="research-form-bottom"><span><BookOpen size={14}/> Ask for authorities and source links where available.</span><button disabled={!question.trim()||loading}>{loading?"Researchingâ€¦":<>Research this question <Search size={16}/></>}</button></div></form>
+  {error&&<p className="research-error" role="alert">{error}</p>}
+  {answer&&<article className="research-result"><span className="app-overline">ELLAâ€™S RESEARCH NOTES</span><div className="markdown-message">{answer}</div>{sources.length>0&&<div className="research-sources"><h3>Sources reviewed</h3>{sources.map(source=><a key={source.id} href={source.url} target="_blank" rel="noreferrer"><b>[{source.id}] {source.title}</b><span>{source.publisher} Â· {source.authority}</span></a>)}</div>}{warnings.map(w=><p className="research-caveat" key={w}>{w}</p>)}<p className="research-caveat">Check original legislation or judgments before relying on them. This is general legal information, not a legal opinion.</p></article>}
+  <div className="research-note"><p>Research responses should identify their sources. If a source or authority cannot be verified, EllaBrief should say so rather than invent a citation.</p></div>
+ </section>;
+}
