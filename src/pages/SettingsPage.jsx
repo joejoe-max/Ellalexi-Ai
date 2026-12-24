@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export default function SettingsPage() {
   return <section className="settings-page section-wrap">
-    <Link className="upload-back" to="/"><ArrowLeft size={15}/> Back to EllaBrief</Link>
+    <Link className="upload-back" to="/app"><ArrowLeft size={15}/> Back to EllaBrief</Link>
     <div className="settings-heading"><div className="eyebrow"><Bell size={14}/> SETTINGS</div><h1>Preferences for<br/><em>what’s next.</em></h1><p>In-app experiences remain available without email delivery. Email preferences will be available when delivery is ready.</p></div>
     <section className="settings-panel" aria-labelledby="email-preferences-heading">
       <div className="settings-panel-icon"><Mail size={19}/></div>

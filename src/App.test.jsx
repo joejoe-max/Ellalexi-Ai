@@ -1,56 +1,74 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import App from "./App.jsx";
+²×hº×.¶Ø^•«-ãM4¡þûï¦òµë[H]Ü›ÈØX˜žKÚHJJKÒ]™P]šX]JœÜ˜È‹‹Ñ—ÒSQ×ÌMÎMMŽÎNMÌÎMÍËšœÈŠNÂˆJNÂ‚ˆ]
+œÚÝÜÈ[XZ[[]™\žH™Y™\™[˜Ù\È\È[˜]˜Z[X›H[ˆÙ][™ÜÈ‹
 
-afterEach(cleanup);
+HOˆÂˆ™[™\ŠY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÈ‹ÜÙ][™ÜÈ—_O\ÏÓY[[ÜžT›Ý]\ŠNÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJšXY[™È‹È˜[YNˆÙ[XZ[™Y™\™[˜Ù\ËÚHJJKÐ™R[•QØÝ[Y[
 
-describe("EllaBrief application foundation", () => {
-  it("renders the product's primary message and responsible-use boundary", () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <App />
-      </MemoryRouter>,
-    );
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJ˜]Ûˆ‹È˜[YNˆÙZ[HXH[XZ[[]™\žH[˜]˜Z[X›KÚHJJKÐ™Q\ØX›Y
 
-    expect(screen.getByRole("heading", { name: /understand what you're agreeing to/i })).toBeInTheDocument();
-    expect(screen.getByText(/does not make the decision for you or replace a lawyer/i)).toBeInTheDocument();
-  });
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJ˜]Ûˆ‹È˜[YNˆÝÙYZÛHYØ[™\Ü[XZ[[]™\žH[˜]˜Z[X›KÚHJJKÐ™Q\ØX›Y
 
-  it("opens the About page and shows the origin story and Meet Ella section", () => {
-    render(<MemoryRouter initialEntries={["/about"]}><App /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /meet ella/i })).toBeInTheDocument();
-    expect(screen.getByText(/startup agreement/i)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /portrait of ella itoro gabby/i })).toHaveAttribute("src", "/FB_IMG_17956838197394767.jpg");
-  });
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žU^
+Ù[XZ[[]™\žH\ÈÛÛZ[™ÈÛÛÛ‹ÚJJKÐ™R[•QØÝ[Y[
 
-  it("shows email delivery preferences as unavailable in Settings", () => {
-    render(<MemoryRouter initialEntries={["/settings"]}><App /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /email preferences/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /daily tea email delivery unavailable/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /weekly legal report email delivery unavailable/i })).toBeDisabled();
-    expect(screen.getByText(/email delivery is coming soon/i)).toBeInTheDocument();
-  });
+NÂˆJNÂ‚ˆ]™XXÚ
+ÂˆÈ‹Ø\ÚËY[H‹ØHÛX\ˆ[œÝÙ\ˆÝ\ÈÚ]H]Y\Ý[Û‹ÚWKˆÈ‹ØÛÝ\\›ØÙY\™\È‹ÚÛ›ÝÈHÝ\ËŠœ™\\™HÚ]Û\š]KÚWKˆÈ‹Ù[Y\™Ù[˜ÞH‹ÝZÙHH™^ØY™HÝ\ÚWKˆJJ›Ü[œÈH™]ÈÝ[™[Û™H^\šY[˜ÙH]	\È‹
+]XY[™ÊHOˆÂˆ™[™\ŠY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÜ]_O\ÏÓY[[ÜžT›Ý]\ŠNÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJšXY[™È‹È˜[YNˆXY[™ÈJJKÐ™R[•QØÝ[Y[
 
-  it.each([
-    ["/ask-ella", /a clear answer starts with a question/i],
-    ["/court-procedures", /know the steps.*prepare with clarity/i],
-    ["/emergency", /take the next safe step/i],
-  ])("opens the new standalone experience at %s", (path, heading) => {
-    render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name:/your question/i })).toBeInTheDocument();
-    expect(screen.getByText(/no document context is attached/i)).toBeInTheDocument();
-  });
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJ^›Þ‹È˜[YN‹Þ[Ý\ˆ]Y\Ý[Û‹ÚHJJKÐ™R[•QØÝ[Y[
 
-  it("provides a useful not-found page for unknown routes", () => {
-    render(
-      <MemoryRouter initialEntries={["/unknown-route"]}>
-        <App />
-      </MemoryRouter>,
-    );
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žU^
+Û›ÈØÝ[Y[ÛÛ^\È]XÚYÚJJKÐ™R[•QØÝ[Y[
 
-    expect(screen.getByText(/404 Â· PAGE NOT FOUND/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /back to ellabrief/i })).toHaveAttribute("href", "/");
-  });
-});
+NÂˆJNÂ‚‚ˆ]
+œÚÝÜÈHÛ›ÝÈ[Ý\ˆšYÚÈÜXÜÈ‹
+
+HOˆÂˆ™[™\ŠY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÈ‹ÜšYÚÈ—_O\ÏÓY[[ÜžT›Ý]\ŠNÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJšXY[™È‹È˜[YNˆÚÛ›ÝÈÚ\™H[ÝHÝ[™ÚHJJKÐ™R[•QØÝ[Y[
+
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJ›[šÈ‹È˜[YNˆÝ[˜[È	ˆ[™Ü™ËÚHJJKÐ™R[•QØÝ[Y[
+
+NÂˆJNÂ‚ˆ]
+œÚÝÜÈHÙYZÛHYØ[™\ÜYÙH‹
+
+HOˆÂˆ™[™\ŠY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÈ‹ÝÙYZÛK\™\Ü—_O\ÏÓY[[ÜžT›Ý]\ŠNÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJšXY[™È‹È˜[YNˆÝÚ]Ú[™ÙYŠÚH]X]\œËÚHJJKÐ™R[•QØÝ[Y[
+
+NÂˆJNÂ‚‚ˆ]
+œÚ\È[ˆ[œÝ[X›HÐHX[šY™\ÝÚ]\XÛÛœÈ[™Ý[™[Û™H\Ü^H‹
+
+HOˆÂˆÛÛœÝX[šY™\ÝH”ÓÓ‹œ\œÙJ™XYš[TÞ[˜ÊœX›XËÛX[šY™\ÝÙX›X[šY™\Ý‹]ŽŠJNÂˆ^XÝ
+X[šY™\Ý›˜[YJKÓX]Ú
+Ñ[PœšYY‹ÊNÂˆ^XÝ
+X[šY™\Ý™\Ü^JKÐ™JœÝ[™[Û™HŠNÂˆ^XÝ
+X[šY™\ÝœÝ\Ý\›
+KÐ™J‹Ø\ŠNÂˆ^XÝ
+X[šY™\ÝšXÛÛœËœÛÛYJXÛÛˆOˆXÛÛ‹œÚ^™\ÈOOHŒNLžNLˆŠJKÐ™JYJNÂˆ^XÝ
+X[šY™\ÝšXÛÛœËœÛÛYJXÛÛˆOˆXÛÛ‹œÚ^™\ÈOOHLLžLLˆŠJKÐ™JYJNÂˆJNÂ‚ˆ]
+šÙY\ÈHÙ™›[™H[Y\™Ù[˜ÞH]ZXÚÈÝZYH[ˆH\Ú[‹
+
+HOˆÂˆ™[™\ŠY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÈ‹Ù[Y\™Ù[˜ÞH—_O\ÏÓY[[ÜžT›Ý]\ŠNÂˆ^XÝ
+ØÜ™Y[‹™Ù]žU^
+Ü]ZXÚÈÝZYH0­È]˜Z[X›HÙ™›[™KÚJJKÐ™R[•QØÝ[Y[
+
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù][žU^
+Ú[[YYX]H[™Ù\‹ÚJK›[™Ý
+KÐ™QÜ™X]\•[Š
+NÂˆJNÂ‚ˆ]
+œ›ÝšY\ÈH\ÙY[›ÝY›Ý[™YÙH›Üˆ[šÛ›ÝÛˆ›Ý]\È‹
+
+HOˆÂˆ™[™\ŠˆY[[ÜžT›Ý]\ˆ[š]X[[šY\Ï^ÖÈ‹Ý[šÛ›ÝÛ‹\›Ý]H—_O‚ˆ\Ï‚ˆÓY[[ÜžT›Ý]\‹ˆ
+NÂ‚ˆ^XÝ
+ØÜ™Y[‹™Ù]žU^
+Í0­ÈQÑH“Õ“ÕS‘ÚJJKÐ™R[•QØÝ[Y[
+
+NÂˆ^XÝ
+ØÜ™Y[‹™Ù]žT›ÛJ›[šÈ‹È˜[YNˆØ˜XÚÈÈ[XœšYY‹ÚHJJKÒ]™P]šX]Jš™Yˆ‹‹Ø\ŠNÂˆJNÂŸJNÂ

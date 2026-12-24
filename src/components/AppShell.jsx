@@ -1,59 +1,19 @@
-import { Link } from "react-router-dom";
-import { ArrowUpRight, Scale } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { ArrowUpRight, Flame, Home, Search, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
-
-function BrandIntro() {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem("ellabrief-intro-seen") === "1"; } catch { /* Storage can be disabled by browser policy. */ }
-    if (seen) { setVisible(false); return undefined; }
-    const timer = window.setTimeout(() => {
-      try { sessionStorage.setItem("ellabrief-intro-seen", "1"); } catch { /* The intro remains a one-time visual effect when storage is available. */ }
-      setVisible(false);
-    }, 620);
-    return () => window.clearTimeout(timer);
-  }, [visible]);
-  if (!visible) return null;
-  return <div className="brand-intro" aria-label="EllaBrief" role="status"><span>EllaBrief</span></div>;
+function NetworkStatus(){const [online,setOnline]=useState(navigator.onLine);useEffect(()=>{const a=()=>setOnline(true),b=()=>setOnline(false);window.addEventListener("online",a);window.addEventListener("offline",b);return()=>{window.removeEventListener("online",a);window.removeEventListener("offline",b)}},[]);return !online?<span className="network-status offline">Offline</span>:null}
+function InstallAction(){
+ const [prompt,setPrompt]=useState(null);
+ useEffect(()=>{const capture=e=>{e.preventDefault();setPrompt(e)};const done=()=>setPrompt(null);window.addEventListener("beforeinstallprompt",capture);window.addEventListener("appinstalled",done);return()=>{window.removeEventListener("beforeinstallprompt",capture);window.removeEventListener("appinstalled",done)}},[]);
+ if(!prompt)return null;
+ return <button className="install-app-button" type="button" onClick={async()=>{await prompt.prompt();await prompt.userChoice;setPrompt(null)}}>Install app</button>;
 }
-
-export default function AppShell({ children }) {
-  return (
-    <div className="app-shell">
-      <BrandIntro />
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="EllaBrief home">
-          <span className="brand-mark" aria-hidden="true"><Scale size={19} strokeWidth={1.8} /></span>
-          <span className="brand-name">ella<span>brief</span><sup>AI</sup></span>
-        </Link>
-
-        <nav className="header-nav" aria-label="Main navigation">
-          <Link to="/about">About</Link>
-          <a href="#how-it-works">How it works</a>
-          <a href="#our-approach">Our approach</a>
-          <Link to="/settings">Settings</Link>
-          <Link to="/news">News</Link>
-          <Link to="/ask-ella">Ask Ella</Link>
-          <Link to="/court-procedures">Court procedures</Link>
-          <Link to="/emergency">Emergency</Link>
-        </nav>
-
-        <a className="header-note" href="#disclaimer">
-          Built for clarity <ArrowUpRight size={15} />
-        </a>
-      </header>
-
-      <main>{children}</main>
-
-      <footer className="site-footer" id="disclaimer">
-        <div className="footer-brand">ella<span>brief</span><sup>AI</sup></div>
-        <p>Understand before you agree.</p>
-        <p className="footer-disclaimer">
-          EllaBrief doesn’t replace a lawyer. Confirm important decisions with a qualified legal practitioner.
-        </p>
-        <span className="footer-country">Designed for Nigerian documents · Nigeria</span>
-      </footer>
-    </div>
-  );
-}
+const links=[["/app","Home"],["/upload","Documents"],["/legal-research","Research"],["/court-procedures","Procedures"],["/rights","Rights"],["/news","Daily Tea"]];
+export default function AppShell(){return <div className="app-shell">
+ <header className="app-header"><Link className="brand" to="/app" aria-label="EllaBrief home"><span className="brand-mark">e.</span><span className="brand-name">ella<span>brief</span><sup>AI</sup></span></Link>
+ <nav className="desktop-app-nav">{links.map(([to,label])=><NavLink key={to} to={to}>{label}</NavLink>)}</nav>
+ <div className="app-header-actions"><NetworkStatus/><InstallAction/><Link to="/settings" className="header-settings" aria-label="Settings"><Settings size={18}/></Link><Link to="/emergency" className="app-emergency-button"><Flame size={15}/> Emergency</Link></div></header>
+ <main className="app-main"><Outlet/></main>
+ <nav className="mobile-bottom-nav" aria-label="App navigation"><NavLink to="/app"><Home size={18}/><span>Home</span></NavLink><NavLink to="/upload"><span className="bottom-doc-icon">e.</span><span>Documents</span></NavLink><NavLink to="/legal-research"><Search size={18}/><span>Research</span></NavLink><NavLink to="/news"><span className="bottom-news-icon">•••</span><span>Daily Tea</span></NavLink></nav>
+ <footer className="app-footer"><div className="footer-brand">ella<span>brief</span><sup>AI</sup></div><p>Clearer words. Better-informed decisions.</p><p className="footer-disclaimer">EllaBrief provides general legal information, not legal advice or legal representation. It is not a law firm. Verify important matters with a qualified Nigerian legal practitioner.</p><span>Built for Nigerian legal information · Nigeria</span><Link to="/about">Meet Ella <ArrowUpRight size={13}/></Link></footer>
+ </div>}
