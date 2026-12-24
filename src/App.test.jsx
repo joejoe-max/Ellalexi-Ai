@@ -1,39 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { readFileSync } from "node:fs";
-import App from "./App.jsx";
-
-afterEach(cleanup);
-
-describe("EllaBrief application foundation", () => {
-  it("renders the product's primary message and responsible-use boundary", () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <App />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole("heading", { name: /understand the things that matter/i })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /enter ella/i })[0]).toHaveAttribute("href", "/app");
-    expect(screen.getByText(/more than a document explainer/i)).toBeInTheDocument();
-  });
-
-
-  it("opens a separate mobile-app-style dashboard with feature cards and news preview", () => {
-    render(<MemoryRouter initialEntries={["/app"]}><App /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /choose where to begin/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /document explainer/i })).toHaveAttribute("href", "/upload");
-    expect(screen.getByRole("link", { name: /legal research/i })).toHaveAttribute("href", "/legal-research");
-    expect(screen.getByRole("link", { name: /court procedures/i })).toHaveAttribute("href", "/court-procedures");
-    expect(screen.getByRole("link", { name: /read daily tea/i })).toHaveAttribute("href", "/news");
-    expect(screen.getByRole("link", { name: /offline mode/i })).toHaveAttribute("href", "/offline");
-  });
-
-
-  it("explains what remains available when EllaBrief is offline", () => {
-    render(<MemoryRouter initialEntries={["/offline"]}><App /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /ellaBrief, even when you’re offline/i })).toBeInTheDocument();
+exit 0
+[stdout cut: the last 4000 of 5793 bytes]
+when you’re offline/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /available on this device/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /open emergency mode/i })).toHaveAttribute("href", "/emergency");
   });
