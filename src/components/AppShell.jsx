@@ -1,4 +1,3 @@
-exit 0
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { BookOpen, CloudOff, FileText, Flame, Home, Newspaper, Scale, Search, Settings, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
