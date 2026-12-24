@@ -1,4 +1,3 @@
-exit 0
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowRight, FileSearch, Newspaper, Scale, ShieldCheck } from "lucide-react";
 
@@ -37,28 +36,4 @@ export default function LandingPage() {
 
       <section className="landing-features" aria-label="What you can do with EllaBrief">
         {features.map(({ icon: _Icon, title, detail }) => (
-          <div key={title}>
-            <_Icon aria-hidden="true" />
-            <b>{title}</b>
-            <span>{detail}</span>
-          </div>
-        ))}
-      </section>
-
-      <section className="landing-about" id="about-ella">
-        <div>
-          <span className="landing-eyebrow">MEET ELLA</span>
-          <h2>Legal information,<br /><em>made easier to live with.</em></h2>
-        </div>
-        <p>EllaBrief is an AI-powered legal information companion. It helps you ask better questions and understand the next step, while being clear about when a qualified Nigerian legal practitioner is needed.</p>
-      </section>
-
-      <footer className="landing-footer">
-        <div className="footer-brand">ella<span>brief</span><sup>AI</sup></div>
-        <span>Clearer words. Better-informed decisions.</span>
-        <Link to="/app">Enter Ella <ArrowUpRight size={14} /></Link>
-        <small>General legal information only. Not legal advice or legal representation.</small>
-      </footer>
-    </main>
-  );
-}
+         
